@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
   ]);
   if (!subs?.length) return NextResponse.json({ sent: 0, reason: "no_subscriptions" });
 
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? process.env.NEXT_PUBLIC_APP_URL ?? "https://breeze-wheat.vercel.app", pub, priv);
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? process.env.NEXT_PUBLIC_APP_URL ?? "https://breeze.saasifytci.com", pub, priv);
   const result = await sendAlertPush(alert as AlertRow, profile?.locale === "es" ? "es" : "en", subs, {
     send: (sub, payload) => webpush.sendNotification(sub, payload, { TTL: 3600, urgency: "high" }),
   });

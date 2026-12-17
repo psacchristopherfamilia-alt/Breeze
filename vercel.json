@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "breeze-wheat.vercel.app"
+        }
+      ],
+      "destination": "https://breeze.saasifytci.com/:path",
+      "permanent": true
+    }
+  ]
+}

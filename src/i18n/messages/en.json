@@ -1243,5 +1243,175 @@
     "ctaBody": "Create your business in minutes. 14-day free trial, no card needed.",
     "start": "Create my business",
     "prices": "See pricing"
+  },
+  "bizLanding": {
+    "meta": {
+      "title": "Breeze for barbershops, salons and spas in Turks and Caicos",
+      "description": "Clients book online at any hour, each professional gets a color agenda and reminders go out on their own. 14-day free trial, no commission per booking."
+    },
+    "nav": {
+      "how": "How it works",
+      "calculator": "Calculator",
+      "pricing": "Pricing",
+      "faq": "Questions",
+      "signIn": "Sign in",
+      "trial": "Start free trial",
+      "menu": "Main"
+    },
+    "hero": {
+      "eyebrow": "For barbershops, salons and spas in Turks and Caicos",
+      "title": "Fill your chairs without answering the phone all day.",
+      "subtitle": "Clients book from their phone at any hour, every professional gets their own color agenda, and Breeze sends the reminders. You keep working.",
+      "trial": "Start your 14-day free trial",
+      "whatsapp": "Ask us on WhatsApp",
+      "demo": "Or try the demo with sample data, no account",
+      "note": "No card. No commission per booking. Pay by bank transfer or cash.",
+      "imageAlt": "Breeze agenda for a sample salon in Grace Bay: four professionals, each in their own color, with today's appointments"
+    },
+    "trust": {
+      "label": "Why shops pick Breeze",
+      "languages": "English and Spanish",
+      "commission": "No commission per booking",
+      "payment": "Pay by bank transfer or cash",
+      "data": "Pause any time: your data is never deleted"
+    },
+    "problem": {
+      "eyebrow": "The problem",
+      "title": "Where a busy day leaks money",
+      "p1": {
+        "title": "“Do you have a 3 o'clock?”",
+        "body": "Calls and WhatsApp messages interrupt every cut. The ones you answer at night are often too late: the client already booked somewhere else."
+      },
+      "p2": {
+        "title": "The empty chair",
+        "body": "A client forgets, nobody calls to say so, and the hour you kept for them is gone. You paid the rent on that chair anyway."
+      },
+      "p3": {
+        "title": "Two clients, one time",
+        "body": "The paper book, the group chat and the front desk don't talk to each other. Two people show up for the same slot and one leaves upset."
+      },
+      "context": "Visitors staying in Grace Bay and Long Bay look for a slot from their phone, often after hours. If they can't book in a minute, they book the next shop."
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "Ready before your next client walks in",
+      "s1": {
+        "title": "Set up your shop",
+        "body": "Add your services, prices, professionals and opening hours once. Breeze builds the agenda for each person, in their own color.",
+        "alt": "Agenda with four professionals in different colors"
+      },
+      "s2": {
+        "title": "Share your booking link",
+        "body": "Put it on Instagram, Google and WhatsApp. Clients pick the service, the professional and a free time, and they don't need an account.",
+        "alt": "A sample salon's booking page on a phone, with services and prices"
+      },
+      "s3": {
+        "title": "Run the day from one screen",
+        "body": "New bookings, phone calls and walk-ins land in the same agenda. Breeze Live shows the day on your shop TV.",
+        "alt": "Breeze Live on a TV: today's appointments in one column per professional"
+      }
+    },
+    "features": {
+      "eyebrow": "What you get",
+      "title": "Everything the front desk does, without the front desk",
+      "agenda": {
+        "title": "A color agenda per professional",
+        "body": "Day, week and team views. See who is free at a glance."
+      },
+      "online": {
+        "title": "Online bookings, never double-booked",
+        "body": "Breeze only offers times that are really free, with the buffers you set between services."
+      },
+      "reminders": {
+        "title": "Reminders that go out on their own",
+        "body": "Confirmation and reminder by email. Clients cancel or move their time from the link, so the slot opens up for someone else."
+      },
+      "phone": {
+        "title": "Phone bookings and walk-ins too",
+        "body": "Add them in seconds from the agenda, so the day has one source of truth."
+      },
+      "live": {
+        "title": "Breeze Live on your shop TV",
+        "body": "Today's agenda in one column per professional. It shows first name and last initial only."
+      },
+      "branches": {
+        "title": "More than one location",
+        "body": "Each branch with its own agenda and team, from one account. Reports on the Salon plan."
+      }
+    },
+    "calc": {
+      "eyebrow": "Calculator",
+      "title": "What missed appointments cost you today",
+      "subtitle": "Move the numbers to match your shop. This is only arithmetic: Breeze doesn't promise a number, it gives you the reminders and the free slot back.",
+      "pros": "Professionals",
+      "appts": "Appointments per professional per day",
+      "ticket": "Average ticket (US$)",
+      "rate": "Clients who don't show up (%)",
+      "missed": "Missed appointments a month",
+      "lost": "Revenue lost a month",
+      "plan": "Your plan: {plan}, {price} a month",
+      "payback": "It pays for itself if reminders save {count, plural, one {# appointment} other {# appointments}} a month.",
+      "assumption": "Based on {days} working days a month."
+    },
+    "proof": {
+      "eyebrow": "Where we are",
+      "title": "Breeze is new, and honest about it",
+      "body": "The first barbershops and salons in Turks and Caicos are joining now. You won't see logos or quotes on this page until real clients give them to us. Want to see it working first? Open the demo or ask us on WhatsApp."
+    },
+    "pricing": {
+      "eyebrow": "Pricing",
+      "title": "One flat price per month. No commission."
+    },
+    "faq": {
+      "eyebrow": "Questions",
+      "title": "What shop owners ask first",
+      "q1": {
+        "q": "Do my clients need to download an app or make an account?",
+        "a": "No. They book from your link on any phone. They can create an account if they want to see all their bookings in one place."
+      },
+      "q2": {
+        "q": "Can I still take bookings by phone and walk-ins?",
+        "a": "Yes. You add them from the agenda in a few seconds, and they show up on Breeze Live like any other booking."
+      },
+      "q3": {
+        "q": "What happens when a client doesn't show up?",
+        "a": "Breeze sends a confirmation and reminders by email. From that email the client can cancel or move their time, so the slot frees up. You can also mark the visit as a no-show."
+      },
+      "q4": {
+        "q": "How do I pay for Breeze?",
+        "a": "We send you an invoice and you pay by bank transfer or cash. No card online."
+      },
+      "q5": {
+        "q": "What if I stop paying?",
+        "a": "Online bookings and Breeze Live pause 14 days after the due date. Your agenda and your data stay: we never delete anything."
+      },
+      "q6": {
+        "q": "Do you charge a commission per booking?",
+        "a": "No. You pay the same monthly price no matter how many bookings you take."
+      },
+      "q7": {
+        "q": "Who can see my clients' details?",
+        "a": "Each business only sees its own data, and each person sees what their role allows. Breeze Live never shows phone numbers or emails."
+      },
+      "q8": {
+        "q": "Is there a contract?",
+        "a": "No. Pay month to month or for the year, and cancel any time."
+      }
+    },
+    "final": {
+      "title": "Open your agenda tonight. Take bookings tomorrow.",
+      "body": "Set it up in one sitting, share your link and let the bookings come in. 14 days free.",
+      "trial": "Start your 14-day free trial",
+      "whatsapp": "Ask us on WhatsApp"
+    },
+    "footer": {
+      "clients": "Want to book an appointment?",
+      "clientsLink": "Breeze for clients",
+      "team": "Part of a team? Join with your invitation",
+      "signIn": "Sign in to my dashboard",
+      "product": "A SaaSify product"
+    },
+    "waText": "Hi, I'd like to know more about Breeze for my shop.",
+    "skip": "Skip to content"
   }
 }

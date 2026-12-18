@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 test.describe("demo pública", () => {
   test("la puerta de negocios lleva a la demo", async ({ page }) => {
     await page.goto("/negocios");
-    await page.getByRole("link", { name: /Try the demo/ }).click();
+    await page.getByRole("link", { name: /try the demo/i }).first().click();
     await expect(page).toHaveURL(/\/demo$/);
     await expect(page.getByRole("heading", { name: "Try Breeze without an account." })).toBeVisible();
     await expect(page.getByRole("link", { name: "Create my business" }).last()).toHaveAttribute("href", "/signup/salon");

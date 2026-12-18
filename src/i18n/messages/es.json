@@ -1243,5 +1243,175 @@
     "ctaBody": "Crea tu negocio en minutos. 14 días de prueba gratis, sin tarjeta.",
     "start": "Crear mi negocio",
     "prices": "Ver precios"
+  },
+  "bizLanding": {
+    "meta": {
+      "title": "Breeze para barberías, salones y spas en Turks and Caicos",
+      "description": "Tus clientes reservan en línea a cualquier hora, cada profesional tiene su agenda de color y los recordatorios salen solos. 14 días gratis, sin comisión por reserva."
+    },
+    "nav": {
+      "how": "Cómo funciona",
+      "calculator": "Calculadora",
+      "pricing": "Precios",
+      "faq": "Preguntas",
+      "signIn": "Entrar",
+      "trial": "Probar gratis",
+      "menu": "Principal"
+    },
+    "hero": {
+      "eyebrow": "Para barberías, salones y spas en Turks and Caicos",
+      "title": "Llena tus sillas sin pasar el día contestando el teléfono.",
+      "subtitle": "Tus clientes reservan desde el celular a cualquier hora, cada profesional tiene su agenda de color y Breeze manda los recordatorios. Tú sigues trabajando.",
+      "trial": "Empieza tus 14 días gratis",
+      "whatsapp": "Pregúntanos por WhatsApp",
+      "demo": "O prueba la demo con datos de ejemplo, sin cuenta",
+      "note": "Sin tarjeta. Sin comisión por reserva. Pagas por transferencia o en efectivo.",
+      "imageAlt": "Agenda de Breeze de un salón de ejemplo en Grace Bay: cuatro profesionales, cada uno con su color, con las citas de hoy"
+    },
+    "trust": {
+      "label": "Por qué eligen Breeze",
+      "languages": "Inglés y español",
+      "commission": "Sin comisión por reserva",
+      "payment": "Pagas por transferencia o en efectivo",
+      "data": "Pausa cuando quieras: tus datos nunca se borran"
+    },
+    "problem": {
+      "eyebrow": "El problema",
+      "title": "Por dónde se te va el dinero en un día lleno",
+      "p1": {
+        "title": "“¿Tienes algo a las 3?”",
+        "body": "Las llamadas y los WhatsApp interrumpen cada corte. Los que contestas de noche muchas veces llegan tarde: el cliente ya reservó en otro lado."
+      },
+      "p2": {
+        "title": "La silla vacía",
+        "body": "Un cliente se olvida, nadie avisa y la hora que le guardaste se pierde. La renta de esa silla la pagaste igual."
+      },
+      "p3": {
+        "title": "Dos clientes, una misma hora",
+        "body": "La libreta, el grupo de WhatsApp y la recepción no se hablan. Llegan dos personas a la misma hora y una se va molesta."
+      },
+      "context": "Los visitantes que se quedan en Grace Bay y Long Bay buscan turno desde el celular, muchas veces fuera de horario. Si no pueden reservar en un minuto, reservan en el siguiente local."
+    },
+    "how": {
+      "eyebrow": "Cómo funciona",
+      "title": "Listo antes de que entre tu próximo cliente",
+      "s1": {
+        "title": "Configura tu negocio",
+        "body": "Agrega una sola vez tus servicios, precios, profesionales y horario. Breeze arma la agenda de cada persona, con su propio color.",
+        "alt": "Agenda con cuatro profesionales de distintos colores"
+      },
+      "s2": {
+        "title": "Comparte tu enlace de reservas",
+        "body": "Ponlo en Instagram, Google y WhatsApp. El cliente elige el servicio, el profesional y una hora libre, y no necesita cuenta.",
+        "alt": "Página de reservas de un salón de ejemplo en un celular, con servicios y precios"
+      },
+      "s3": {
+        "title": "Lleva el día desde una pantalla",
+        "body": "Las reservas en línea, las llamadas y los clientes sin cita caen en la misma agenda. Breeze Live muestra el día en la TV del local.",
+        "alt": "Breeze Live en una TV: las citas de hoy en una columna por profesional"
+      }
+    },
+    "features": {
+      "eyebrow": "Lo que incluye",
+      "title": "Todo lo que hace una recepcionista, sin la recepcionista",
+      "agenda": {
+        "title": "Una agenda de color por profesional",
+        "body": "Vista de día, semana y equipo. Ves de un vistazo quién está libre."
+      },
+      "online": {
+        "title": "Reservas en línea, sin choques",
+        "body": "Breeze solo ofrece horas que de verdad están libres, con los márgenes que pongas entre servicios."
+      },
+      "reminders": {
+        "title": "Recordatorios que salen solos",
+        "body": "Confirmación y recordatorio por correo. El cliente cancela o cambia la hora desde el enlace y el turno queda libre para otro."
+      },
+      "phone": {
+        "title": "También reservas por teléfono y sin cita",
+        "body": "Las agregas en segundos desde la agenda, así el día tiene una sola fuente."
+      },
+      "live": {
+        "title": "Breeze Live en la TV del local",
+        "body": "La agenda de hoy en una columna por profesional. Solo muestra el nombre y la inicial del apellido."
+      },
+      "branches": {
+        "title": "Más de un local",
+        "body": "Cada sucursal con su agenda y su equipo, desde una sola cuenta. Reportes en el plan Salon."
+      }
+    },
+    "calc": {
+      "eyebrow": "Calculadora",
+      "title": "Lo que te cuestan hoy las citas perdidas",
+      "subtitle": "Mueve los números según tu local. Es solo aritmética: Breeze no te promete una cifra, te da los recordatorios y te devuelve el turno libre.",
+      "pros": "Profesionales",
+      "appts": "Citas por profesional al día",
+      "ticket": "Ticket promedio (US$)",
+      "rate": "Clientes que no llegan (%)",
+      "missed": "Citas perdidas al mes",
+      "lost": "Ingresos perdidos al mes",
+      "plan": "Tu plan: {plan}, {price} al mes",
+      "payback": "Se paga solo si los recordatorios salvan {count, plural, one {# cita} other {# citas}} al mes.",
+      "assumption": "Calculado con {days} días de trabajo al mes."
+    },
+    "proof": {
+      "eyebrow": "Dónde estamos",
+      "title": "Breeze es nuevo, y lo decimos",
+      "body": "Las primeras barberías y salones de Turks and Caicos se están sumando ahora. En esta página no verás logos ni testimonios hasta que clientes reales nos los den. ¿Quieres verlo funcionando primero? Abre la demo o escríbenos por WhatsApp."
+    },
+    "pricing": {
+      "eyebrow": "Precios",
+      "title": "Un precio fijo al mes. Sin comisión."
+    },
+    "faq": {
+      "eyebrow": "Preguntas",
+      "title": "Lo primero que preguntan los dueños",
+      "q1": {
+        "q": "¿Mis clientes tienen que bajar una app o crear una cuenta?",
+        "a": "No. Reservan desde tu enlace en cualquier celular. Si quieren, pueden crear una cuenta para ver todas sus citas juntas."
+      },
+      "q2": {
+        "q": "¿Puedo seguir tomando reservas por teléfono y sin cita?",
+        "a": "Sí. Las agregas desde la agenda en pocos segundos y aparecen en Breeze Live como cualquier otra reserva."
+      },
+      "q3": {
+        "q": "¿Qué pasa cuando un cliente no llega?",
+        "a": "Breeze manda una confirmación y recordatorios por correo. Desde ese correo el cliente puede cancelar o cambiar la hora, así el turno queda libre. También puedes marcar la visita como ausencia."
+      },
+      "q4": {
+        "q": "¿Cómo pago Breeze?",
+        "a": "Te mandamos una factura y pagas por transferencia o en efectivo. Sin tarjeta en línea."
+      },
+      "q5": {
+        "q": "¿Y si dejo de pagar?",
+        "a": "Las reservas en línea y Breeze Live se pausan 14 días después del vencimiento. Tu agenda y tus datos se quedan: nunca borramos nada."
+      },
+      "q6": {
+        "q": "¿Cobran comisión por reserva?",
+        "a": "No. Pagas el mismo precio al mes sin importar cuántas reservas tomes."
+      },
+      "q7": {
+        "q": "¿Quién puede ver los datos de mis clientes?",
+        "a": "Cada negocio ve solo sus datos y cada persona ve lo que su rol permite. Breeze Live nunca muestra teléfonos ni correos."
+      },
+      "q8": {
+        "q": "¿Hay contrato?",
+        "a": "No. Pagas mes a mes o por año, y cancelas cuando quieras."
+      }
+    },
+    "final": {
+      "title": "Abre tu agenda esta noche. Toma reservas mañana.",
+      "body": "Lo configuras de una vez, compartes tu enlace y dejas que lleguen las reservas. 14 días gratis.",
+      "trial": "Empieza tus 14 días gratis",
+      "whatsapp": "Pregúntanos por WhatsApp"
+    },
+    "footer": {
+      "clients": "¿Quieres reservar una cita?",
+      "clientsLink": "Breeze para clientes",
+      "team": "¿Eres parte de un equipo? Entra con tu invitación",
+      "signIn": "Entrar a mi panel",
+      "product": "Un producto de SaaSify"
+    },
+    "waText": "Hola, quiero saber más de Breeze para mi negocio.",
+    "skip": "Saltar al contenido"
   }
 }

@@ -28,10 +28,15 @@ test.describe("páginas públicas", () => {
 });
 
 test.describe("negocios y precios", () => {
-  test("la puerta de negocios lleva a precios", async ({ page }) => {
+  test("la landing de negocios muestra los precios y la calculadora", async ({ page }) => {
     await page.goto("/negocios");
-    await page.getByRole("link", { name: /pricing/i }).click();
-    await expect(page).toHaveURL(/\/negocios\/precios$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator("#pricing").getByText("$59", { exact: true })).toBeVisible();
+    await expect(page.locator("#calculator")).toBeVisible();
+  });
+
+  test("la página de precios sigue disponible", async ({ page }) => {
+    await page.goto("/negocios/precios");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 

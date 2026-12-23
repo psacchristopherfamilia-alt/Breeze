@@ -147,7 +147,7 @@
       "account": "Sign in"
     },
     "demoAccount": "Demo account (prototype)",
-    "guestHint": "Just visiting? No account needed. We'll text you a link to manage your booking.",
+    "guestHint": "Just visiting? No account needed. You'll get a private link to manage your booking.",
     "first": "First name",
     "last": "Last name",
     "phone": "Phone",

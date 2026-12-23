@@ -11,6 +11,7 @@ const job = (over: Partial<JobPayload> = {}): JobPayload => ({
   locale: "es",
   attempts: 1,
   link_token: "a".repeat(64),
+  whatsapp_allowed: true,
   customer: { first_name: "Ashley", phone: "+16495550001", email: "ashley@example.com", whatsapp_opt_in: true },
   salon: { name: "Coral Barber", slug: "coral-barber", phone: "+16490000101", address: "Grace Bay Rd", cancellation_window_hours: 24 },
   items: [
@@ -71,6 +72,11 @@ describe("orden de canales", () => {
     expect(channelOrder(j, all).map((r) => r.channel)).toEqual(["email", "sms"]);
   });
 
+  it("sin plan, sin cupo o tras un fallo de WhatsApp (whatsapp_allowed ≠ true) se pasa al siguiente canal", () => {
+    expect(channelOrder(job({ whatsapp_allowed: false }), all).map((r) => r.channel)).toEqual(["sms", "email"]);
+    expect(channelOrder(job({ whatsapp_allowed: undefined }), all).map((r) => r.channel)).toEqual(["sms", "email"]);
+  });
+
   it("solo canales con proveedor configurado y con destino", () => {
     const j = job({ customer: { ...job().customer, email: null } });
     expect(channelOrder(j, { email: all.email, sms: all.sms }).map((r) => r.channel)).toEqual(["sms"]);
@@ -117,21 +123,21 @@ describe("proveedores (HTTP simulado)", () => {
     expect(JSON.parse(init.body as string)).toMatchObject({ from: "Breeze <hola@breeze.tc>", to: ["ashley@example.com"], subject: msg.subject });
   });
 
-  it("Twilio WhatsApp añade el prefijo whatsapp: y usa autenticación básica", async () => {
+  it("Twilio (SMS) usa autenticación básica y el texto completo", async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ sid: "SM9" }), { status: 201 }));
-    await twilioProvider("whatsapp", "AC1", "tok", "+16490001111", fetchMock as unknown as typeof fetch).send("+16495550001", msg);
+    await twilioProvider("AC1", "tok", "+16490001111", fetchMock as unknown as typeof fetch).send("+16495550001", msg);
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json");
     const body = new URLSearchParams(init.body as URLSearchParams);
-    expect(body.get("From")).toBe("whatsapp:+16490001111");
-    expect(body.get("To")).toBe("whatsapp:+16495550001");
+    expect(body.get("From")).toBe("+16490001111");
+    expect(body.get("To")).toBe("+16495550001");
     expect(body.get("Body")).toContain("— Breeze");
     expect((init.headers as Record<string, string>).Authorization).toBe(`Basic ${Buffer.from("AC1:tok").toString("base64")}`);
   });
 
   it("un error HTTP del proveedor se convierte en excepción (para caer al siguiente canal)", async () => {
     const fetchMock = vi.fn(async () => new Response("bad number", { status: 400 }));
-    await expect(twilioProvider("sms", "AC1", "tok", "+1", fetchMock as unknown as typeof fetch).send("+1", msg)).rejects.toThrow("twilio 400");
+    await expect(twilioProvider("AC1", "tok", "+1", fetchMock as unknown as typeof fetch).send("+1", msg)).rejects.toThrow("twilio 400");
   });
 
   it("configuración: 'console' por defecto; 'live' solo activa lo que tiene claves", () => {

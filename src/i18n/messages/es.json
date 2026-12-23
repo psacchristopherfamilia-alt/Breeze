@@ -198,7 +198,8 @@
     "callSalon": "Llamar al salón",
     "calGoogle": "Google Calendar",
     "calFile": "Calendario de Apple / archivo .ics",
-    "emailHint": "Te enviaremos por correo la confirmación y los recordatorios. Sin correo, no recibirás recordatorios."
+    "emailHint": "Te enviaremos por correo la confirmación y los recordatorios. Sin correo, no recibirás recordatorios.",
+    "emailHintWhatsapp": "Recomendado. Si WhatsApp no te llega, te escribimos al correo."
   },
   "me": {
     "title": "Mis citas",
@@ -716,7 +717,7 @@
     },
     "reminders": {
       "title": "Recordatorios automáticos",
-      "hint": "Se envían por WhatsApp (si el cliente aceptó), SMS o correo, firmados por Breeze. La confirmación y los avisos de cancelación se envían siempre.",
+      "hint": "Se envían por WhatsApp si el cliente aceptó y tu plan lo incluye; si no, por correo. Firmados por Breeze. La confirmación y los avisos de cancelación se envían siempre.",
       "hintEmail": "Se envían por correo, firmados por Breeze. La confirmación y los avisos de cancelación se envían siempre. WhatsApp y SMS llegan pronto.",
       "day": "24 horas antes",
       "twoHours": "2 horas antes"
@@ -945,7 +946,7 @@
       "online": "Reservas en línea, nunca duplicadas",
       "reminders": "Recordatorios automáticos por correo",
       "live": "Breeze Live para la TV de tu local",
-      "whatsapp": "Recordatorios por SMS y WhatsApp ({count} mensajes / mes)",
+      "whatsapp": "Recordatorios por WhatsApp ({count} mensajes / mes)",
       "whatsappSoon": "Muy pronto: recordatorios por SMS y WhatsApp",
       "reports": "Reportes"
     },

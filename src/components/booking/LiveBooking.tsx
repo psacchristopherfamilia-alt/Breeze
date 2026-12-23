@@ -18,11 +18,13 @@ export function LiveBooking({
   busy,
   account,
   reschedule,
+  whatsappAvailable = false,
 }: {
   data: BookingData;
   busy: SerializedBusy[];
   account: Account | null;
   reschedule: { serviceIds: string[]; professionalId: string; groupId?: string; token?: string } | null;
+  whatsappAvailable?: boolean;
 }) {
   const now = useNow();
   const ranges = useMemo(() => busy.map((b) => ({ professionalId: b.professionalId, start: new Date(b.start), end: new Date(b.end) })), [busy]);
@@ -34,6 +36,7 @@ export function LiveBooking({
       busy={ranges}
       now={now}
       account={account}
+      whatsappAvailable={whatsappAvailable}
       loginHref={`/login?next=${next}`}
       reschedule={reschedule}
       onConfirm={async (req) => {

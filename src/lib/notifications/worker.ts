@@ -3,12 +3,12 @@ import type { Channel, JobPayload, ProviderSet } from "./types";
 
 /**
  * Orden de canales para un mensaje: el preferido primero; luego WhatsApp → SMS → correo.
- * WhatsApp solo si el cliente lo aceptó. Solo canales con proveedor configurado y destino.
+ * WhatsApp solo si el cliente lo aceptó y el plan del salón lo incluye (whatsapp_allowed). Solo canales con proveedor configurado y destino.
  */
 export function channelOrder(job: JobPayload, providers: ProviderSet): { channel: Channel; to: string }[] {
   const c = job.customer;
   const dest: Record<Channel, string | null> = {
-    whatsapp: c.whatsapp_opt_in ? c.phone : null,
+    whatsapp: c.whatsapp_opt_in && job.whatsapp_allowed === true ? c.phone : null,
     sms: c.phone,
     email: c.email,
   };

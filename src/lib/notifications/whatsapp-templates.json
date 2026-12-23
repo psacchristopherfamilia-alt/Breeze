@@ -1,0 +1,32 @@
+{
+  "footer": {
+    "en": "Replies aren't read. Send STOP to stop messages.",
+    "es": "No leemos respuestas. Envía STOP para no recibir más."
+  },
+  "templates": {
+    "confirmation": {
+      "name": "breeze_confirmation_v1",
+      "en": { "body": "Hi {{1}}! Your booking at {{2}} is confirmed.\n\nWhen: {{3}}\nService: {{4}}\nWhere: {{5}}\n\nNeed to change it? Use the button below or contact the salon at {{6}}.\n\n— Breeze", "button": "See my booking" },
+      "es": { "body": "¡Hola {{1}}! Tu cita en {{2}} está confirmada.\n\nCuándo: {{3}}\nServicio: {{4}}\nDónde: {{5}}\n\n¿Necesitas cambiarla? Usa el botón de abajo o escribe o llama al salón: {{6}}.\n\n— Breeze", "button": "Ver mi cita" }
+    },
+    "reminder": {
+      "name": "breeze_reminder_v1",
+      "en": { "body": "Hi {{1}}, this is a reminder of your appointment at {{2}}.\n\nWhen: {{3}}\nService: {{4}}\nWhere: {{5}}\n\nCan't make it? Use the button below or contact the salon at {{6}}.\n\n— Breeze", "button": "See my booking" },
+      "es": { "body": "Hola {{1}}, te recordamos tu cita en {{2}}.\n\nCuándo: {{3}}\nServicio: {{4}}\nDónde: {{5}}\n\n¿No puedes ir? Usa el botón de abajo o escribe o llama al salón: {{6}}.\n\n— Breeze", "button": "Ver mi cita" }
+    },
+    "reschedule": {
+      "name": "breeze_reschedule_v1",
+      "en": { "body": "Hi {{1}}, your booking at {{2}} has a new time.\n\nWhen: {{3}}\nService: {{4}}\nWhere: {{5}}\n\nDoesn't work for you? Use the button below or contact the salon at {{6}}.\n\n— Breeze", "button": "See my booking" },
+      "es": { "body": "Hola {{1}}, tu cita en {{2}} tiene nueva hora.\n\nCuándo: {{3}}\nServicio: {{4}}\nDónde: {{5}}\n\n¿No te sirve? Usa el botón de abajo o escribe o llama al salón: {{6}}.\n\n— Breeze", "button": "Ver mi cita" }
+    },
+    "cancellation": {
+      "name": "breeze_cancellation_v1",
+      "en": { "body": "Hi {{1}}, your booking at {{2}} was cancelled.\n\nIt was for: {{3}}\nService: {{4}}\n\nIf you didn't expect this, contact the salon at {{5}}.\n\n— Breeze", "button": "See the salon" },
+      "es": { "body": "Hola {{1}}, tu cita en {{2}} fue cancelada.\n\nEra para: {{3}}\nServicio: {{4}}\n\nSi no lo esperabas, escribe o llama al salón: {{5}}.\n\n— Breeze", "button": "Ver el salón" }
+    }
+  },
+  "samples": {
+    "en": ["Ashley", "Coral Barber", "Wed, Nov 11 at 10:00 AM", "Classic cut with Carlos M.", "Grace Bay Rd", "+1 649 000 0101"],
+    "es": ["Lucía", "Coral Barber", "miércoles 11 de nov. a las 10:00 AM", "Corte clásico con Carlos M.", "Grace Bay Rd", "+1 649 000 0101"]
+  }
+}

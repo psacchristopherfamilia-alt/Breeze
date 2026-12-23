@@ -7,6 +7,7 @@ import { mockBookingData } from "@/lib/booking/mock";
 import type { ConfirmRequest, ConfirmResult } from "@/lib/booking/types";
 import type { Appointment } from "@/lib/mock/data";
 import { addBookings, setStatus, useAppointments } from "@/lib/mock/store";
+import { WHATSAPP_REMINDERS } from "@/lib/notifications/channels";
 import { BookingFlow } from "./BookingFlow";
 
 const DEMO = { name: "Juan Pérez", email: "juan@example.com", phone: "+1 649 231 4455" };
@@ -80,6 +81,7 @@ export function MockBooking({ slug, rescheduleGroup }: { slug: string; reschedul
       now={now}
       account={null}
       demoAccount={DEMO}
+      whatsappAvailable={WHATSAPP_REMINDERS}
       reschedule={frozen}
       onConfirm={onConfirm}
       manageHref={() => "/me"}

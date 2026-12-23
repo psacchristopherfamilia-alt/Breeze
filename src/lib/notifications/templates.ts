@@ -1,5 +1,6 @@
 import { formatLiveWhen, formatTime } from "../time";
 import type { JobPayload, RenderedMessage } from "./types";
+import { whatsappTemplate } from "./whatsapp";
 
 /**
  * Textos de los mensajes. Cortos (sirven para WhatsApp/SMS), en el idioma del cliente,
@@ -61,5 +62,5 @@ export function renderMessage(job: JobPayload, appUrl: string): RenderedMessage 
   const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#0f2a33">${lines
     .map((l) => `<p style="margin:0 0 8px">${escapeHtml(l).replace(/(https?:\/\/\S+)/g, '<a href="$1" style="color:#0e7c86">$1</a>')}</p>`)
     .join("")}</div>`;
-  return { subject: `${k.subject} · ${job.salon.name}`, text, html };
+  return { subject: `${k.subject} · ${job.salon.name}`, text, html, whatsapp: whatsappTemplate(job, appUrl) };
 }

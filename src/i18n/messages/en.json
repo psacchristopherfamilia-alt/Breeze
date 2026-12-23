@@ -158,7 +158,7 @@
     "pickServices": "Pick at least one service",
     "confirm": "Confirm booking",
     "rescheduledTitle": "Booking moved!",
-    "guestLinkNote": "We'll text you a private link to manage this booking. Keep it.",
+    "guestLinkNote": "This booking has its own private link. Open it with the button below and keep it.",
     "noServices": "This salon hasn't added services yet.",
     "signedIn": "Booking with your account",
     "goLogin": "Sign in to book with your account",

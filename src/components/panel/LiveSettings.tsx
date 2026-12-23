@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 import { addClosure, deleteClosure, pairLiveDevice, revokeLiveDevice, saveSettings, setPublished } from "@/app/dashboard/actions";
 import { useAppLocale } from "@/components/Providers";
 import { TypeIcon } from "@/components/ui/TypeIcon";
+import { WHATSAPP_REMINDERS } from "@/lib/notifications/channels";
 import { addDaysKey, atLocal, formatDayShort, formatTime } from "@/lib/time";
 import { ZONES } from "@/lib/validation/auth";
 import { Toggle } from "./LiveProfessionals";
@@ -134,7 +135,7 @@ export function LiveSettings({
         {f.noShowBlockEnabled && numField("noShowThreshold", t("settings.fields.noShowThreshold"), t("settings.hints.noShowThreshold"))}
 
         <h2 className="pt-2 font-bold">{t("settings.reminders.title")}</h2>
-        <p className="-mt-2 text-sm text-ink/70">{t("settings.reminders.hint")}</p>
+        <p className="-mt-2 text-sm text-ink/70">{t(WHATSAPP_REMINDERS ? "settings.reminders.hint" : "settings.reminders.hintEmail")}</p>
         {[1440, 120].map((m) => (
           <Toggle key={m} label={t(m === 1440 ? "settings.reminders.day" : "settings.reminders.twoHours")}
             checked={f.reminderOffsetsMin.includes(m)}

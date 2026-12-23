@@ -29,7 +29,8 @@ export interface ExploreSalon {
 
 const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-export function ExploreView({ salons }: { salons: ExploreSalon[] }) {
+/** `noneYet`: el catálogo aún no tiene ningún salón (distinto de una búsqueda sin resultados). */
+export function ExploreView({ salons, noneYet = false }: { salons: ExploreSalon[]; noneYet?: boolean }) {
   const appHref = useAppHref();
   const t = useTranslations();
   const [q, setQ] = useState("");
@@ -53,6 +54,7 @@ export function ExploreView({ salons }: { salons: ExploreSalon[] }) {
           <h1 className="text-3xl font-extrabold tracking-tight">{t("explore.title")}</h1>
           <p className="mt-1 text-ink/70">{t("explore.subtitle")}</p>
 
+          {!noneYet && (<>
           <label className="mt-5 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-breeze-100 focus-within:ring-2 focus-within:ring-breeze-400">
             <Search className="size-5 text-breeze-600" />
             <input
@@ -94,8 +96,10 @@ export function ExploreView({ salons }: { salons: ExploreSalon[] }) {
               ))}
             </select>
           </div>
+          </>)}
         </section>
 
+        {noneYet ? <NoneYet /> : (<>
         <p className="mt-6 text-sm font-medium text-ink/70">{t("explore.results", { count: results.length })}</p>
 
         <section className="mt-3 grid gap-4 sm:grid-cols-2">
@@ -157,6 +161,7 @@ export function ExploreView({ salons }: { salons: ExploreSalon[] }) {
             </div>
           )}
         </section>
+        </>)}
 
         <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-breeze-100 pt-4 text-sm text-ink/70">
           <span>{t("client.forBusiness")}</span>
@@ -167,5 +172,24 @@ export function ExploreView({ salons }: { salons: ExploreSalon[] }) {
         </footer>
       </main>
     </div>
+  );
+}
+
+/** Antes del primer salón: se dice tal cual y se le da una salida a quien llegó. */
+function NoneYet() {
+  const t = useTranslations("explore.noneYet");
+  return (
+    <section className="mt-6 rounded-3xl bg-white p-6 ring-1 ring-breeze-100 sm:p-8">
+      <h2 className="text-xl font-extrabold text-balance">{t("title")}</h2>
+      <p className="mt-2 text-ink/75">{t("body")}</p>
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+        <Link href="/negocios" className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-lagoon px-5 font-bold text-white hover:bg-breeze-800">
+          {t("business")}
+        </Link>
+        <Link href="/demo/explore" className="inline-flex min-h-12 items-center justify-center rounded-2xl px-5 font-bold text-lagoon ring-1 ring-breeze-200 hover:ring-lagoon">
+          {t("demo")}
+        </Link>
+      </div>
+    </section>
   );
 }

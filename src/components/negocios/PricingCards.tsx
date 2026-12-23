@@ -1,8 +1,9 @@
 "use client";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Clock } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { WHATSAPP_REMINDERS } from "@/lib/notifications/channels";
 import type { PublicPlan } from "@/lib/plans";
 
 const usd = (cents: number) => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
@@ -46,8 +47,12 @@ export function PricingCards({ plans, onCta, nested = false }: { plans: PublicPl
                   <li key={k} className="flex items-start gap-2"><Check className="mt-0.5 size-4 shrink-0 text-lagoon" /> {t(`features.${k}`)}</li>
                 ))}
                 {p.live && <li className="flex items-start gap-2"><Check className="mt-0.5 size-4 shrink-0 text-lagoon" /> {t("features.live")}</li>}
-                {p.whatsapp && <li className="flex items-start gap-2"><Check className="mt-0.5 size-4 shrink-0 text-lagoon" /> {t("features.whatsapp", { count: p.messageQuota })}</li>}
+                {p.whatsapp && WHATSAPP_REMINDERS && <li className="flex items-start gap-2"><Check className="mt-0.5 size-4 shrink-0 text-lagoon" /> {t("features.whatsapp", { count: p.messageQuota })}</li>}
                 {p.reports && <li className="flex items-start gap-2"><Check className="mt-0.5 size-4 shrink-0 text-lagoon" /> {t("features.reports")}</li>}
+                {/* Mientras no haya proveedor, no se vende como incluido. */}
+                {p.whatsapp && !WHATSAPP_REMINDERS && (
+                  <li className={`flex items-start gap-2 ${p.code === featured ? "text-marine/75" : "text-white/70"}`}><Clock className="mt-0.5 size-4 shrink-0" /> {t("features.whatsappSoon")}</li>
+                )}
               </ul>
               <Link
                 href="/signup/salon"

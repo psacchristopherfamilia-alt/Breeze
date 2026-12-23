@@ -17,17 +17,21 @@ export const metadata: Metadata = {
 
 /** Búsqueda de salones por nombre, servicio, tipo y zona. */
 export default async function ExplorePage() {
-  return <ExploreView salons={isSupabaseConfigured() ? await liveSalons() : mockSalons()} />;
+  if (!isSupabaseConfigured()) return <ExploreView salons={mockSalons()} />;
+  const salons = await liveSalons();
+  // Si la consulta falló no se afirma que no hay salones: sale el buscador normal, vacío.
+  return <ExploreView salons={salons ?? []} noneYet={salons?.length === 0} />;
 }
 
-async function liveSalons(): Promise<ExploreSalon[]> {
+async function liveSalons(): Promise<ExploreSalon[] | null> {
   const supabase = await createClient();
   // RLS: solo salones publicados y columnas públicas.
-  const [{ data: salons }, { data: pros }, { data: services }] = await Promise.all([
+  const [{ data: salons, error }, { data: pros }, { data: services }] = await Promise.all([
     supabase.from("salons").select("id, slug, name, business_types, zone, cover_path, rating_avg, rating_count").eq("is_published", true).order("name"),
     supabase.from("professionals").select("id, salon_id, public_name, color_hex, sort_order").eq("is_active", true).order("sort_order"),
     supabase.from("services").select("salon_id, name_en, name_es, price_cents").eq("is_active", true),
   ]);
+  if (error) return null;
   return (salons ?? []).map((s) => {
     const svc = (services ?? []).filter((v) => v.salon_id === s.id);
     return {

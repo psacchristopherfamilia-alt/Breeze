@@ -10,6 +10,7 @@ import { LocaleSwitcher } from "@/components/ui/LocaleSwitcher";
 import { Logo } from "@/components/ui/Logo";
 import { track } from "@/lib/analytics";
 import type { PublicPlan } from "@/lib/plans";
+import { CommissionCompare } from "./CommissionCompare";
 import { NoShowCalculator } from "./NoShowCalculator";
 import { PricingCards } from "./PricingCards";
 
@@ -186,6 +187,16 @@ export function BusinessLanding({ plans }: { plans: PublicPlan[] }) {
             <div className="mt-8">
               <NoShowCalculator plans={plans} />
             </div>
+          </div>
+        </section>
+
+        {/* Comisión: directorio que cobra por cliente nuevo frente a precio fijo */}
+        <section id="commission" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-16">
+          <Eyebrow>{t("commission.eyebrow")}</Eyebrow>
+          <h2 className="mt-2 max-w-2xl text-3xl font-extrabold tracking-tight text-balance">{t("commission.title")}</h2>
+          <p className="mt-3 max-w-2xl text-ink/75">{t("commission.subtitle")}</p>
+          <div className="mt-8">
+            <CommissionCompare />
           </div>
         </section>
 

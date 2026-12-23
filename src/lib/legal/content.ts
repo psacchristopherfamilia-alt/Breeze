@@ -17,8 +17,8 @@ export interface LegalDoc {
 type Locale = "en" | "es";
 
 export const DRAFT_NOTICE: Record<Locale, string> = {
-  en: "Draft: pending legal review. Items in [brackets] will be completed before launch.",
-  es: "Borrador: pendiente de revisión legal. Los datos entre [corchetes] se completarán antes del lanzamiento.",
+  en: "Draft: pending legal review.",
+  es: "Borrador: pendiente de revisión legal.",
 };
 
 export const LEGAL_LABELS: Record<Locale, { updated: string; contents: string; others: string; docs: Record<LegalDocId, string> }> = {

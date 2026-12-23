@@ -35,6 +35,21 @@ test.describe("negocios y precios", () => {
     await expect(page.locator("#calculator")).toBeVisible();
   });
 
+  test("la comparación de comisión calcula y Breeze sale en $0", async ({ page }) => {
+    await page.goto("/negocios");
+    const box = page.locator("#commission");
+    await expect(box.getByText("$180", { exact: true })).toBeVisible();
+    await expect(box.getByText("$0", { exact: true })).toBeVisible();
+    await box.getByRole("slider").nth(1).fill("100");
+    await expect(box.getByText("$400", { exact: true })).toBeVisible();
+  });
+
+  test("los planes no venden WhatsApp ni SMS como incluidos mientras no se envíen", async ({ page }) => {
+    await page.goto("/negocios/precios");
+    await expect(page.getByText("Coming soon: SMS and WhatsApp reminders")).toHaveCount(2);
+    await expect(page.getByText(/messages \/ month/)).toHaveCount(0);
+  });
+
   test("la página de precios sigue disponible", async ({ page }) => {
     await page.goto("/negocios/precios");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

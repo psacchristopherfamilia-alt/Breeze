@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft, Check, CheckCircle2, Clock, Globe2, Loader2, LogIn, MapPin, MessageCircle, Star, UserRound, Users } from "lucide-react";
+import { ArrowLeft, Check, CheckCircle2, Clock, Globe2, Loader2, LogIn, MapPin, Mail, MessageCircle, Star, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -241,7 +241,7 @@ export function BookingFlow({
           </div>
           <div className="mt-4 rounded-2xl bg-white/70 p-4 text-left text-sm text-ink/70 ring-1 ring-breeze-100">
             <p className="inline-flex items-center gap-2 font-semibold text-ink">
-              <MessageCircle className="size-4 text-green-600" /> {t("booking.reminderTitle")}
+              {WHATSAPP_REMINDERS ? <MessageCircle className="size-4 text-green-600" /> : <Mail className="size-4 text-lagoon" />} {t(WHATSAPP_REMINDERS ? "booking.reminderTitle" : "booking.reminderTitleEmail")}
             </p>
             <p className="mt-1">{t("booking.reminderBody", { hours: salon.cancellationWindowHours })}</p>
             {done.guestToken && <p className="mt-2 font-semibold text-ink">{t("booking.guestLinkNote")}</p>}

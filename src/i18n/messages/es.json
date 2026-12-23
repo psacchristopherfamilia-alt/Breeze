@@ -52,7 +52,13 @@
     "allZones": "Todas las zonas",
     "results": "{count, plural, =0 {Ningún lugar} one {# lugar} other {# lugares}}",
     "from": "desde",
-    "empty": "Ningún lugar coincide con tu búsqueda. Prueba otra zona o tipo."
+    "empty": "Ningún lugar coincide con tu búsqueda. Prueba otra zona o tipo.",
+    "noneYet": {
+      "title": "Los primeros salones se están sumando ahora",
+      "body": "Muy pronto reservarás tu cita aquí. Si tienes una barbería, un salón o un spa, el tuyo puede ser el primero que la gente vea.",
+      "business": "Breeze para tu negocio",
+      "demo": "Mira cómo se reserva"
+    }
   },
   "types": {
     "barbershop": "Barbería",
@@ -109,6 +115,7 @@
     "doneSubtitle": "Tu cita está confirmada. ¡Te esperamos!",
     "tzNote": "Horas en hora de Turks and Caicos",
     "reminderTitle": "Recordatorio por WhatsApp",
+    "reminderTitleEmail": "Recordatorios por correo",
     "reminderBody": "Te avisaremos 24 h y 2 h antes. Puedes cancelar o reprogramar hasta {hours} h antes de tu cita.",
     "manage": "Gestionar mi cita",
     "seeLive": "Verla en Breeze Live",
@@ -710,6 +717,7 @@
     "reminders": {
       "title": "Recordatorios automáticos",
       "hint": "Se envían por WhatsApp (si el cliente aceptó), SMS o correo, firmados por Breeze. La confirmación y los avisos de cancelación se envían siempre.",
+      "hintEmail": "Se envían por correo, firmados por Breeze. La confirmación y los avisos de cancelación se envían siempre. WhatsApp y SMS llegan pronto.",
       "day": "24 horas antes",
       "twoHours": "2 horas antes"
     },
@@ -938,6 +946,7 @@
       "reminders": "Recordatorios automáticos por correo",
       "live": "Breeze Live para la TV de tu local",
       "whatsapp": "Recordatorios por SMS y WhatsApp ({count} mensajes / mes)",
+      "whatsappSoon": "Muy pronto: recordatorios por SMS y WhatsApp",
       "reports": "Reportes"
     },
     "extraBranch": "Sucursal extra: {price} / mes cada una.",
@@ -1352,6 +1361,17 @@
       "plan": "Tu plan: {plan}, {price} al mes",
       "payback": "Se paga solo si los recordatorios salvan {count, plural, one {# cita} other {# citas}} al mes.",
       "assumption": "Calculado con {days} días de trabajo al mes."
+    },
+    "commission": {
+      "eyebrow": "Sin comisión",
+      "title": "Quédate con el 100% de la primera visita de cada cliente nuevo",
+      "subtitle": "Algunos directorios de reservas se quedan con parte de la primera visita de cada cliente nuevo que te encuentra allí. Pruébalo con tus números.",
+      "clients": "Clientes nuevos al mes desde un directorio",
+      "ticket": "Primera visita promedio (US$)",
+      "others": "Lo que cobra al mes un directorio con {pct}% de comisión",
+      "breeze": "Comisión con Breeze",
+      "flat": "Pagas tu plan fijo al mes, con 5 clientes nuevos o con 50.",
+      "note": "Ejemplo con la tarifa pública de un directorio de reservas conocido, consultada en diciembre de 2026: {pct}% de la primera visita, mínimo {min}, solo por clientes nuevos que llegan por su directorio. Las reservas desde tu propio enlace no pagan esa comisión allí."
     },
     "proof": {
       "eyebrow": "Dónde estamos",

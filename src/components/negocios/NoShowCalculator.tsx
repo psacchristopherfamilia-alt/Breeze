@@ -1,10 +1,11 @@
 "use client";
 import { useTranslations } from "next-intl";
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useAppLocale } from "@/components/Providers";
 import { track } from "@/lib/analytics";
 import { WORK_DAYS_PER_MONTH, appointmentsToPayFor, monthlyNoShowCost, planForPros } from "@/lib/noshow";
 import type { PublicPlan } from "@/lib/plans";
+import { Slider } from "./Slider";
 
 const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 
@@ -20,7 +21,6 @@ const FIELDS: { key: Field; min: number; max: number; step: number }[] = [
 export function NoShowCalculator({ plans }: { plans: PublicPlan[] }) {
   const t = useTranslations("bizLanding.calc");
   const { locale } = useAppLocale();
-  const id = useId();
   const started = useRef(false);
   const [v, setV] = useState<Record<Field, number>>({ pros: 3, appts: 7, ticket: 45, rate: 8 });
 
@@ -40,26 +40,16 @@ export function NoShowCalculator({ plans }: { plans: PublicPlan[] }) {
     <div className="grid gap-6 rounded-3xl bg-white p-5 ring-1 ring-breeze-100 sm:p-8 lg:grid-cols-[1.1fr_1fr]">
       <div className="space-y-5">
         {FIELDS.map(({ key, min, max, step }) => (
-          <div key={key}>
-            <div className="flex items-baseline justify-between gap-3">
-              <label htmlFor={`${id}-${key}`} className="text-sm font-semibold text-ink">
-                {t(key)}
-              </label>
-              <output htmlFor={`${id}-${key}`} className="text-lg font-extrabold tabular-nums text-lagoon">
-                {key === "ticket" ? usd(v[key]) : key === "rate" ? `${v[key]}%` : v[key]}
-              </output>
-            </div>
-            <input
-              id={`${id}-${key}`}
-              type="range"
-              min={min}
-              max={max}
-              step={step}
-              value={v[key]}
-              onChange={(e) => set(key, Number(e.target.value))}
-              className="mt-2 h-11 w-full cursor-pointer accent-lagoon"
-            />
-          </div>
+          <Slider
+            key={key}
+            label={t(key)}
+            value={v[key]}
+            display={key === "ticket" ? usd(v[key]) : key === "rate" ? `${v[key]}%` : String(v[key])}
+            min={min}
+            max={max}
+            step={step}
+            onChange={(n) => set(key, n)}
+          />
         ))}
         <p className="text-xs text-ink/75">{t("assumption", { days: WORK_DAYS_PER_MONTH })}</p>
       </div>

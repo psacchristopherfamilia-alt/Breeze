@@ -49,7 +49,8 @@ Next.js App Router + TypeScript + Tailwind CSS + Supabase (Auth, Postgres, Realt
 - El trigger `appointments_enqueue_notifications` crea los trabajos en `notification_jobs` (uno por reserva): confirmación, recordatorios según `salons.reminder_offsets_min`, reprogramación y cancelación.
 - Worker en `src/app/api/cron/notifications/route.ts` (Next, no Edge Function: reutiliza plantillas y hora de TCI, y se prueba con Vitest). Usa `createAdminClient()` (service_role) → `claim_notification_jobs` / `complete_notification_job` (solo service_role).
 - **Solo correo por ahora**: el formulario de invitado pide correo («recomendado», con aviso de que sin él no hay recordatorios) y oculta la casilla de WhatsApp salvo que `NEXT_PUBLIC_WHATSAPP_REMINDERS=on` (`src/lib/notifications/channels.ts`). La misma variable decide si los planes, la confirmación de la reserva y Ajustes hablan de WhatsApp o dicen «muy pronto». Un mensaje sin canal posible (`no_channel_available`) queda `skipped` sin reintentos. Remitente `EMAIL_FROM="Breeze <citas@saasifytci.com>"`, dirección pública `NEXT_PUBLIC_APP_URL=https://www.saasifytci.com`.
-- Plantillas en `src/lib/notifications/templates.ts` (EN/ES, siempre "— Breeze"); proveedores en `providers.ts` (console, Resend, Twilio SMS/WhatsApp vía fetch, sin SDK); orden de canales y reintentos en `worker.ts`.
+- Plantillas en `src/lib/notifications/templates.ts` (EN/ES, siempre "— Breeze"); proveedores en `providers.ts` (console, Resend, Twilio SMS y Meta WhatsApp vía fetch, sin SDK); orden de canales y reintentos en `worker.ts`.
+- **WhatsApp (API oficial de Meta) está preparado y APAGADO**; pasos para encenderlo en `docs/WHATSAPP.md`. Plantillas aprobables en `whatsapp-templates.json` (las registra `scripts/whatsapp-templates.mjs`; cambiar un texto exige un nombre nuevo, `_v2`). La base decide `whatsapp_allowed` (consentimiento, plan, cupo del mes, sin fallo previo). Webhook `/api/whatsapp/webhook` (firma obligatoria): `whatsapp_delivery` reenvía por correo lo que falla y `whatsapp_opt_out` atiende STOP. La casilla de la reserva sale sin marcar y solo si `salon_sends_whatsapp(salón)`.
 - El enlace privado del invitado se adjunta con `attach_guest_link(token)` y se borra al enviar; la columna `link_token` no es legible por el panel.
 
 ## Facturación manual (módulo 7)
@@ -87,7 +88,7 @@ Next.js App Router + TypeScript + Tailwind CSS + Supabase (Auth, Postgres, Realt
 4. Pantallas públicas (Breeze Live, catálogo): solo nombre + inicial del apellido. Nunca teléfono ni correo; el saneado se hace en la BD.
 5. El color de un profesional nunca va solo: siempre con nombre o iniciales.
 6. RLS en todas las tablas; un salón jamás ve datos de otro. Toda tabla nueva necesita políticas y test de aislamiento.
-7. Recordatorios firmados como "Breeze", con proveedores intercambiables (console/Resend/Twilio SMS/Twilio WhatsApp).
+7. Recordatorios firmados como "Breeze", con proveedores intercambiables (console/Resend/Twilio SMS/Meta WhatsApp).
 
 ## Reglas de trabajo
 - Trabajar por fases y esperar aprobación al final de cada una.

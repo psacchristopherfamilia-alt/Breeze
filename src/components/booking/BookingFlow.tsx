@@ -6,7 +6,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppLocale } from "@/components/Providers";
 import { LegalConsent } from "@/components/legal/LegalConsent";
 import { ClientHeader } from "@/components/ui/ClientHeader";
-import { WHATSAPP_REMINDERS } from "@/lib/notifications/channels";
 import { ReviewsList } from "@/components/reviews/ReviewsList";
 import { ProBadge } from "@/components/ui/ProBadge";
 import { TypeIcon } from "@/components/ui/TypeIcon";
@@ -51,6 +50,8 @@ export interface BookingFlowProps {
   accountPrompt?: { href: string };
   /** Clave pública de Cloudflare Turnstile: si existe, el invitado debe pasar el captcha antes de reservar. */
   captchaSiteKey?: string;
+  /** Este salón envía recordatorios por WhatsApp (plan que lo incluye y función encendida). */
+  whatsappAvailable?: boolean;
 }
 
 const svcName = (s: PublicService, locale: "en" | "es") => (locale === "es" ? s.nameEs : s.nameEn);
@@ -67,6 +68,7 @@ export function BookingFlow({
   manageHref,
   accountPrompt,
   captchaSiteKey,
+  whatsappAvailable = false,
 }: BookingFlowProps) {
   const t = useTranslations();
   const appHref = useAppHref();
@@ -80,7 +82,7 @@ export function BookingFlow({
   const [dateKey, setDateKey] = useState<string | null>(null);
   const [slot, setSlot] = useState<{ start: Date; proId: string } | null>(null);
   const [mode, setMode] = useState<"guest" | "account">(account ? "account" : "guest");
-  const [form, setForm] = useState({ first: "", last: "", phone: "", email: "", whatsapp: true });
+  const [form, setForm] = useState({ first: "", last: "", phone: "", email: "", whatsapp: false });
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
@@ -133,6 +135,7 @@ export function BookingFlow({
     return acc;
   }, {});
 
+  const byWhatsapp = whatsappAvailable && form.whatsapp;
   const useAccount = mode === "account" && (account ?? demoAccount);
   const needsCaptcha = !!captchaSiteKey && !account && !useAccount;
   const formValid = !!useAccount || (form.first.trim() && form.phone.replace(/\D/g, "").length >= 7 && (!needsCaptcha || !!captchaToken));
@@ -149,10 +152,12 @@ export function BookingFlow({
       captchaToken: needsCaptcha ? (captchaToken ?? undefined) : undefined,
       guest:
         account
-          ? undefined
+          ? whatsappAvailable
+            ? { firstName: first, lastName: rest.join(" "), phone: account.phone ?? "", whatsapp: form.whatsapp, locale }
+            : undefined
           : acc
-            ? { firstName: first, lastName: rest.join(" "), phone: acc.phone ?? "", email: acc.email ?? undefined, whatsapp: WHATSAPP_REMINDERS, locale }
-            : { firstName: form.first, lastName: form.last, phone: form.phone, email: form.email || undefined, whatsapp: WHATSAPP_REMINDERS && form.whatsapp, locale },
+            ? { firstName: first, lastName: rest.join(" "), phone: acc.phone ?? "", email: acc.email ?? undefined, whatsapp: whatsappAvailable && form.whatsapp, locale }
+            : { firstName: form.first, lastName: form.last, phone: form.phone, email: form.email || undefined, whatsapp: whatsappAvailable && form.whatsapp, locale },
     };
     try {
       const r = await onConfirm(req, slot.proId);
@@ -241,7 +246,7 @@ export function BookingFlow({
           </div>
           <div className="mt-4 rounded-2xl bg-white/70 p-4 text-left text-sm text-ink/70 ring-1 ring-breeze-100">
             <p className="inline-flex items-center gap-2 font-semibold text-ink">
-              {WHATSAPP_REMINDERS ? <MessageCircle className="size-4 text-green-600" /> : <Mail className="size-4 text-lagoon" />} {t(WHATSAPP_REMINDERS ? "booking.reminderTitle" : "booking.reminderTitleEmail")}
+              {byWhatsapp ? <MessageCircle className="size-4 text-green-600" /> : <Mail className="size-4 text-lagoon" />} {t(byWhatsapp ? "booking.reminderTitle" : "booking.reminderTitleEmail")}
             </p>
             <p className="mt-1">{t("booking.reminderBody", { hours: salon.cancellationWindowHours })}</p>
             {done.guestToken && <p className="mt-2 font-semibold text-ink">{t("booking.guestLinkNote")}</p>}
@@ -519,7 +524,10 @@ export function BookingFlow({
             <PaymentInfo payment={proOf(slot.proId).payment} name={proOf(slot.proId).firstName} />
 
             {account ? (
-              <AccountCard account={account} note={t("booking.signedIn")} />
+              <>
+                <AccountCard account={account} note={t("booking.signedIn")} />
+                {whatsappAvailable && !isReschedule && account.phone && <WhatsAppOptIn checked={form.whatsapp} onChange={(v) => setForm({ ...form, whatsapp: v })} label={t("booking.whatsappOptIn")} />}
+              </>
             ) : (
               <>
                 <div className="grid grid-cols-2 rounded-2xl bg-white p-1 ring-1 ring-breeze-100">
@@ -546,13 +554,8 @@ export function BookingFlow({
                     </div>
                     <Field label={t("booking.phone")} value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} type="tel" placeholder="+1 649 …" autoComplete="tel" />
                     <Field label={t("booking.email")} value={form.email} onChange={(v) => setForm({ ...form, email: v })} type="email" autoComplete="email" />
-                    <p className="-mt-1 text-xs text-ink/70">{t("booking.emailHint")}</p>
-                    {WHATSAPP_REMINDERS && (
-                      <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" checked={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.checked })} className="size-4 accent-[#0e7c86]" />
-                        {t("booking.whatsappOptIn")}
-                      </label>
-                    )}
+                    <p className="-mt-1 text-xs text-ink/70">{t(whatsappAvailable ? "booking.emailHintWhatsapp" : "booking.emailHint")}</p>
+                    {whatsappAvailable && <WhatsAppOptIn checked={form.whatsapp} onChange={(v) => setForm({ ...form, whatsapp: v })} label={t("booking.whatsappOptIn")} />}
                     {captchaSiteKey && <Turnstile siteKey={captchaSiteKey} onToken={setCaptchaToken} resetKey={captchaReset} lang={locale} />}
                   </div>
                 )}
@@ -585,6 +588,16 @@ export function BookingFlow({
         </div>
       </div>
     </div>
+  );
+}
+
+/** Sin marcar de antemano: solo se escribe por WhatsApp a quien lo pide. */
+function WhatsAppOptIn({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <label className="flex min-h-11 items-center gap-2 text-sm">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-5 accent-[#0e7c86]" />
+      {label}
+    </label>
   );
 }
 

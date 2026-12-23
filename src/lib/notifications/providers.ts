@@ -1,9 +1,11 @@
 import type { Channel, Provider, ProviderSet, RenderedMessage } from "./types";
+import { metaWhatsAppProvider } from "./whatsapp";
 
 /**
  * Proveedores intercambiables. Sin SDKs: llamadas HTTP directas.
  *   NOTIFICATIONS_PROVIDER=console → todo se imprime en el log (desarrollo).
- *   NOTIFICATIONS_PROVIDER=live    → Resend (correo) y Twilio (SMS / WhatsApp) si sus claves existen.
+ *   NOTIFICATIONS_PROVIDER=live    → Resend (correo), Twilio (SMS) y Meta (WhatsApp) si sus claves existen.
+ * WhatsApp necesita además el interruptor general NEXT_PUBLIC_WHATSAPP_REMINDERS=on.
  */
 
 export function consoleProvider(channel: Channel, log: (s: string) => void = console.log): Provider {
@@ -33,27 +35,19 @@ export function resendProvider(apiKey: string, from: string, fetchImpl: typeof f
   };
 }
 
-/** Twilio Messages API. WhatsApp usa el prefijo "whatsapp:" en origen y destino. */
-export function twilioProvider(
-  channel: "sms" | "whatsapp",
-  accountSid: string,
-  authToken: string,
-  from: string,
-  fetchImpl: typeof fetch = fetch,
-): Provider {
-  const wa = (n: string) => (channel === "whatsapp" && !n.startsWith("whatsapp:") ? `whatsapp:${n}` : n);
+/** SMS con Twilio Messages API. */
+export function twilioProvider(accountSid: string, authToken: string, from: string, fetchImpl: typeof fetch = fetch): Provider {
   return {
     name: "twilio",
-    channel,
+    channel: "sms",
     async send(to, m) {
-      const body = new URLSearchParams({ From: wa(from), To: wa(to), Body: m.text });
       const res = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`, {
         method: "POST",
         headers: {
           Authorization: `Basic ${Buffer.from(`${accountSid}:${authToken}`).toString("base64")}`,
           "Content-Type": "application/x-www-form-urlencoded",
         },
-        body,
+        body: new URLSearchParams({ From: from, To: to, Body: m.text }),
       });
       if (!res.ok) throw new Error(`twilio ${res.status}: ${(await res.text()).slice(0, 200)}`);
       return { id: ((await res.json()) as { sid: string }).sid };
@@ -68,9 +62,12 @@ export function providersFromEnv(env: Record<string, string | undefined> = proce
   }
   const set: ProviderSet = {};
   if (env.RESEND_API_KEY && env.EMAIL_FROM) set.email = resendProvider(env.RESEND_API_KEY, env.EMAIL_FROM);
-  if (env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN) {
-    if (env.TWILIO_SMS_FROM) set.sms = twilioProvider("sms", env.TWILIO_ACCOUNT_SID, env.TWILIO_AUTH_TOKEN, env.TWILIO_SMS_FROM);
-    if (env.TWILIO_WHATSAPP_FROM) set.whatsapp = twilioProvider("whatsapp", env.TWILIO_ACCOUNT_SID, env.TWILIO_AUTH_TOKEN, env.TWILIO_WHATSAPP_FROM);
+  if (env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_SMS_FROM) {
+    set.sms = twilioProvider(env.TWILIO_ACCOUNT_SID, env.TWILIO_AUTH_TOKEN, env.TWILIO_SMS_FROM);
+  }
+  // Sin el secreto del webhook no sabríamos si un mensaje falló: no se enciende a medias.
+  if (env.NEXT_PUBLIC_WHATSAPP_REMINDERS === "on" && env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID && env.WHATSAPP_APP_SECRET) {
+    set.whatsapp = metaWhatsAppProvider(env.WHATSAPP_TOKEN, env.WHATSAPP_PHONE_NUMBER_ID, env.WHATSAPP_GRAPH_VERSION || undefined);
   }
   return set;
 }

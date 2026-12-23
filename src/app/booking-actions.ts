@@ -37,6 +37,9 @@ export async function confirmBooking(salonId: string, req: ConfirmRequest): Prom
       locale: g.locale,
       whatsapp_opt_in: g.whatsapp,
     };
+  } else if (req.guest) {
+    // Con cuenta los datos salen del perfil; aquí solo viaja si aceptó WhatsApp en esta reserva.
+    guest = { whatsapp_opt_in: req.guest.whatsapp };
   }
 
   const { data, error } = await supabase.rpc("book_appointment", {

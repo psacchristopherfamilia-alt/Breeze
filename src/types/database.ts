@@ -875,6 +875,15 @@ isOneToOne: false
 "save_push_subscription":
 { Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string,"p_user_agent"?: string }; Returns: undefined
                            },
+"salon_sends_whatsapp":
+{ Args: { "p_salon_id": string }; Returns: boolean
+                           },
+"whatsapp_delivery":
+{ Args: { "p_error"?: string,"p_message_id": string,"p_status": string }; Returns: string
+                           },
+"whatsapp_opt_out":
+{ Args: { "p_phone": string }; Returns: number
+                           },
 "set_professional_services":
 { Args: { "p_professional_id": string,"p_service_ids": (string)[] }; Returns: number
                            },

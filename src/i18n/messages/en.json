@@ -147,7 +147,7 @@
       "account": "Sign in"
     },
     "demoAccount": "Demo account (prototype)",
-    "guestHint": "Just visiting? No account needed. We'll text you a link to manage your booking.",
+    "guestHint": "Just visiting? No account needed. You'll get a private link to manage your booking.",
     "first": "First name",
     "last": "Last name",
     "phone": "Phone",
@@ -158,7 +158,7 @@
     "pickServices": "Pick at least one service",
     "confirm": "Confirm booking",
     "rescheduledTitle": "Booking moved!",
-    "guestLinkNote": "We'll text you a private link to manage this booking. Keep it.",
+    "guestLinkNote": "This booking has its own private link. Open it with the button below and keep it.",
     "noServices": "This salon hasn't added services yet.",
     "signedIn": "Booking with your account",
     "goLogin": "Sign in to book with your account",
@@ -198,7 +198,8 @@
     "callSalon": "Call the salon",
     "calGoogle": "Google Calendar",
     "calFile": "Apple Calendar / .ics file",
-    "emailHint": "We'll email your confirmation and reminders. Without an email, you won't get reminders."
+    "emailHint": "We'll email your confirmation and reminders. Without an email, you won't get reminders.",
+    "emailHintWhatsapp": "Recommended. If WhatsApp doesn't reach you, we'll use your email."
   },
   "me": {
     "title": "My bookings",
@@ -716,7 +717,7 @@
     },
     "reminders": {
       "title": "Automatic reminders",
-      "hint": "Sent by WhatsApp (if the client accepted), SMS or email, signed by Breeze. Confirmation and cancellation notices are always sent.",
+      "hint": "Sent by WhatsApp if the client accepted and your plan includes it; otherwise by email. Signed by Breeze. Confirmation and cancellation notices are always sent.",
       "hintEmail": "Sent by email, signed by Breeze. Confirmation and cancellation notices are always sent. WhatsApp and SMS are coming soon.",
       "day": "24 hours before",
       "twoHours": "2 hours before"
@@ -945,7 +946,7 @@
       "online": "Online bookings, never double-booked",
       "reminders": "Automatic email reminders",
       "live": "Breeze Live for your shop TV",
-      "whatsapp": "SMS and WhatsApp reminders ({count} messages / month)",
+      "whatsapp": "WhatsApp reminders ({count} messages / month)",
       "whatsappSoon": "Coming soon: SMS and WhatsApp reminders",
       "reports": "Reports"
     },

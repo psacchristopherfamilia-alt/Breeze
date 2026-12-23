@@ -4,6 +4,7 @@ import { LiveBooking } from "@/components/booking/LiveBooking";
 import { MockBooking } from "@/components/booking/MockBooking";
 import type { Account } from "@/components/booking/BookingFlow";
 import { loadBookingData, loadSchedule } from "@/lib/booking/server";
+import { WHATSAPP_REMINDERS } from "@/lib/notifications/channels";
 import { siteUrl } from "@/lib/site";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -53,6 +54,7 @@ export default async function SalonPage({
   const data = await loadBookingData(supabase, slug);
   if (!data) notFound();
   const busy = await loadSchedule(supabase, data);
+  const whatsappAvailable = WHATSAPP_REMINDERS && (await supabase.rpc("salon_sends_whatsapp", { p_salon_id: data.salon.id })).data === true;
 
   const {
     data: { user },
@@ -99,6 +101,7 @@ export default async function SalonPage({
     <LiveBooking
       data={data}
       account={account}
+      whatsappAvailable={whatsappAvailable}
       reschedule={reschedule}
       busy={busy
         .filter((b) => !own.has(`${b.professionalId}|${b.start.getTime()}`))

@@ -23,34 +23,39 @@ export default async function ExplorePage() {
   return <ExploreView salons={salons ?? []} noneYet={salons?.length === 0} />;
 }
 
+interface CatalogRow {
+  id: string;
+  slug: string;
+  name: string;
+  business_types: BusinessType[];
+  zone: Zone;
+  cover_path: string | null;
+  rating_avg: number | null;
+  rating_count: number;
+  from_cents: number | null;
+  service_names: string;
+  pros: { id: string; public_name: string | null; color_hex: string }[];
+}
+
 async function liveSalons(): Promise<ExploreSalon[] | null> {
   const supabase = await createClient();
-  // RLS: solo salones publicados y columnas públicas.
-  const [{ data: salons, error }, { data: pros }, { data: services }] = await Promise.all([
-    supabase.from("salons").select("id, slug, name, business_types, zone, cover_path, rating_avg, rating_count").eq("is_published", true).order("name"),
-    supabase.from("professionals").select("id, salon_id, public_name, color_hex, sort_order").eq("is_active", true).order("sort_order"),
-    supabase.from("services").select("salon_id, name_en, name_es, price_cents").eq("is_active", true),
-  ]);
+  // La base arma el catálogo completo en una sola respuesta: solo salones publicados y columnas públicas.
+  const { data, error } = await supabase.rpc("explore_salons");
   if (error) return null;
-  return (salons ?? []).map((s) => {
-    const svc = (services ?? []).filter((v) => v.salon_id === s.id);
-    return {
-      id: s.id,
-      slug: s.slug,
-      name: s.name,
-      businessTypes: s.business_types as BusinessType[],
-      zone: s.zone as Zone,
-      cover: coverFor(s.id),
-      ...(showRating(s.rating_count) ? { rating: Number(s.rating_avg), reviews: s.rating_count } : {}),
-      coverUrl: mediaUrl(s.cover_path),
-      pros: (pros ?? [])
-        .filter((p) => p.salon_id === s.id)
-        .map((p) => {
-          const [first, ...rest] = (p.public_name ?? "").split(" ");
-          return { id: p.id, firstName: first, lastName: rest.join(" "), colorHex: p.color_hex };
-        }),
-      fromCents: svc.length ? Math.min(...svc.map((v) => v.price_cents)) : null,
-      searchText: [s.name, ...svc.flatMap((v) => [v.name_en, v.name_es])].join(" "),
-    };
-  });
+  return ((data ?? []) as unknown as CatalogRow[]).map((s) => ({
+    id: s.id,
+    slug: s.slug,
+    name: s.name,
+    businessTypes: s.business_types,
+    zone: s.zone,
+    cover: coverFor(s.id),
+    ...(showRating(s.rating_count) ? { rating: Number(s.rating_avg), reviews: s.rating_count } : {}),
+    coverUrl: mediaUrl(s.cover_path),
+    pros: s.pros.map((p) => {
+      const [first, ...rest] = (p.public_name ?? "").split(" ");
+      return { id: p.id, firstName: first, lastName: rest.join(" "), colorHex: p.color_hex };
+    }),
+    fromCents: s.from_cents,
+    searchText: `${s.name} ${s.service_names}`,
+  }));
 }

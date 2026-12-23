@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════════════
--- Breeze · Programar el worker de recordatorios cada 5 minutos (pg_cron + pg_net)
+-- Breeze · Programar el worker de recordatorios cada minuto (pg_cron + pg_net)
 -- NO es una migración: se ejecuta UNA vez en el SQL Editor del proyecto `breeze`,
 -- porque usa la URL pública de la app y un secreto (que nunca van en el repositorio).
 --
@@ -14,10 +14,10 @@ create extension if not exists pg_net;
 select vault.create_secret('https://TU-DOMINIO', 'breeze_app_url');
 select vault.create_secret('EL-MISMO-VALOR-QUE-CRON_SECRET', 'breeze_cron_secret');
 
--- 2) Programa la llamada cada 5 minutos:
+-- 2) Programa la llamada cada minuto:
 select cron.schedule(
   'breeze-notifications',
-  '*/5 * * * *',
+  '* * * * *',
   $$
   select net.http_post(
     url := (select decrypted_secret from vault.decrypted_secrets where name = 'breeze_app_url') || '/api/cron/notifications',

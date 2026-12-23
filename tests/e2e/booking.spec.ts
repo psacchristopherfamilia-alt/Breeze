@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 /** Reserva como invitado en el prototipo: servicio → profesional → hora → datos → confirmar. */
 test("un invitado reserva un corte y después esa hora ya no está libre", async ({ page }) => {
+  // Martes 10:00 en Turks and Caicos: al final de la tarde solo queda un hueco y, tras reservarlo, se ofrece otro día.
+  await page.clock.setFixedTime(new Date("2026-11-10T15:00:00Z"));
   await page.goto("/s/island-fade");
   await page.getByRole("button", { name: /Classic cut/ }).click();
   await page.getByRole("button", { name: "Continue" }).click();

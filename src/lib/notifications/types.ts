@@ -39,3 +39,15 @@ export interface Provider {
 }
 
 export type ProviderSet = Partial<Record<Channel, Provider>>;
+
+/** El proveedor no admite más ahora: por ir muy rápido («rate») o por cupo diario/mensual agotado («quota»). */
+export class ProviderBusyError extends Error {
+  constructor(
+    message: string,
+    readonly reason: "rate" | "quota",
+    readonly retryAfterMs = 1000,
+  ) {
+    super(message);
+    this.name = "ProviderBusyError";
+  }
+}

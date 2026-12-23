@@ -303,14 +303,14 @@ isOneToOne: false
                   ]
                 },"notification_jobs": {
                   Row: {
-                    "appointment_id": string,"attempts": number,"booking_group_id": string | null,"channel": Database["public"]['Enums']["notification_channel"],"created_at": string,"error": string | null,"id": string,"kind": Database["public"]['Enums']["notification_kind"],"link_token": string | null,"locale": Database["public"]['Enums']["app_locale"],"locked_until": string | null,"provider": string | null,"provider_message_id": string | null,"salon_id": string,"scheduled_for": string,"sent_at": string | null,"status": Database["public"]['Enums']["notification_status"]
+                    "appointment_id": string,"attempts": number,"booking_group_id": string | null,"channel": Database["public"]['Enums']["notification_channel"],"created_at": string,"delivered_at": string | null,"error": string | null,"id": string,"kind": Database["public"]['Enums']["notification_kind"],"link_token": string | null,"locale": Database["public"]['Enums']["app_locale"],"locked_until": string | null,"provider": string | null,"provider_message_id": string | null,"salon_id": string,"scheduled_for": string,"sent_at": string | null,"status": Database["public"]['Enums']["notification_status"],"whatsapp_error": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "appointment_id": string,"attempts"?: number,"booking_group_id"?: string | null,"channel": Database["public"]['Enums']["notification_channel"],"created_at"?: string,"error"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["notification_kind"],"link_token"?: string | null,"locale"?: Database["public"]['Enums']["app_locale"],"locked_until"?: string | null,"provider"?: string | null,"provider_message_id"?: string | null,"salon_id": string,"scheduled_for": string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["notification_status"]
+                    "appointment_id": string,"attempts"?: number,"booking_group_id"?: string | null,"channel": Database["public"]['Enums']["notification_channel"],"created_at"?: string,"delivered_at"?: string | null,"error"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["notification_kind"],"link_token"?: string | null,"locale"?: Database["public"]['Enums']["app_locale"],"locked_until"?: string | null,"provider"?: string | null,"provider_message_id"?: string | null,"salon_id": string,"scheduled_for": string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["notification_status"],"whatsapp_error"?: string | null
                   }
                   Update: {
-                    "appointment_id"?: string,"attempts"?: number,"booking_group_id"?: string | null,"channel"?: Database["public"]['Enums']["notification_channel"],"created_at"?: string,"error"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["notification_kind"],"link_token"?: string | null,"locale"?: Database["public"]['Enums']["app_locale"],"locked_until"?: string | null,"provider"?: string | null,"provider_message_id"?: string | null,"salon_id"?: string,"scheduled_for"?: string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["notification_status"]
+                    "appointment_id"?: string,"attempts"?: number,"booking_group_id"?: string | null,"channel"?: Database["public"]['Enums']["notification_channel"],"created_at"?: string,"delivered_at"?: string | null,"error"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["notification_kind"],"link_token"?: string | null,"locale"?: Database["public"]['Enums']["app_locale"],"locked_until"?: string | null,"provider"?: string | null,"provider_message_id"?: string | null,"salon_id"?: string,"scheduled_for"?: string,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["notification_status"],"whatsapp_error"?: string | null
                   }
                   Relationships: [
                     {
@@ -783,6 +783,9 @@ isOneToOne: false
 "delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"explore_salons":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "export_my_data":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -851,6 +854,9 @@ isOneToOne: false
 "platform_void_invoice":
 { Args: { "p_invoice": string,"p_reason"?: string }; Returns: undefined
                            },
+"postpone_notification_job":
+{ Args: { "p_error"?: string,"p_job_id": string,"p_minutes": number }; Returns: undefined
+                           },
 "remove_push_subscription":
 { Args: { "p_endpoint": string }; Returns: undefined
                            },
@@ -872,17 +878,11 @@ isOneToOne: false
 "revoke_live_device":
 { Args: { "p_device_id": string }; Returns: undefined
                            },
-"save_push_subscription":
-{ Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string,"p_user_agent"?: string }; Returns: undefined
-                           },
 "salon_sends_whatsapp":
 { Args: { "p_salon_id": string }; Returns: boolean
                            },
-"whatsapp_delivery":
-{ Args: { "p_error"?: string,"p_message_id": string,"p_status": string }; Returns: string
-                           },
-"whatsapp_opt_out":
-{ Args: { "p_phone": string }; Returns: number
+"save_push_subscription":
+{ Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string,"p_user_agent"?: string }; Returns: undefined
                            },
 "set_professional_services":
 { Args: { "p_professional_id": string,"p_service_ids": (string)[] }; Returns: number
@@ -912,6 +912,12 @@ isOneToOne: false
                            },
 "submit_review":
 { Args: { "p_comment"?: string,"p_rating": number,"p_ref": string }; Returns: Json
+                           },
+"whatsapp_delivery":
+{ Args: { "p_error"?: string,"p_message_id": string,"p_status": string }; Returns: string
+                           },
+"whatsapp_opt_out":
+{ Args: { "p_phone": string }; Returns: number
                            }
           }
           Enums: {

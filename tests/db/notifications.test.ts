@@ -130,6 +130,22 @@ describe("worker (service_role)", () => {
     }
   });
 
+  it("con el cupo de correos agotado el mensaje espera y no gasta intentos: nunca se da por perdido", async () => {
+    const r = await bookGuest();
+    await switchTo(c, serviceRole);
+    const claim = async () => (await c.query("select public.claim_notification_jobs(100) as j")).rows.map((x) => x.j).filter((j) => j.kind === "confirmation");
+    for (let i = 0; i < 5; i++) {
+      const mine = await claim();
+      expect(mine).toHaveLength(1);
+      await c.query("select public.postpone_notification_job($1, 60, 'resend 429: daily_quota_exceeded')", [mine[0].job_id]);
+      expect(await claim()).toHaveLength(0);
+      const row = (await c.query("select status, attempts, link_token is not null as link, locked_until > now() + interval '59 minutes' as waits from public.notification_jobs where id = $1", [mine[0].job_id])).rows[0];
+      expect(row).toEqual({ status: "pending", attempts: 0, link: false, waits: true });
+      await c.query("update public.notification_jobs set locked_until = now() - interval '1 second' where id = $1", [mine[0].job_id]);
+    }
+    expect(r.booking_group_id).toBeTruthy();
+  });
+
   it("un mensaje sin ningún canal posible queda 'skipped' al instante (sin reintentos ni fallo)", async () => {
     const r = await bookGuest();
     await switchTo(c, serviceRole);

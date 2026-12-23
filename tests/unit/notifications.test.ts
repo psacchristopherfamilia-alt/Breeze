@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { consoleProvider, providersFromEnv, resendProvider, twilioProvider } from "@/lib/notifications/providers";
 import { SIGNATURE, renderMessage } from "@/lib/notifications/templates";
-import type { JobPayload, Provider } from "@/lib/notifications/types";
-import { channelOrder, runNotificationBatch } from "@/lib/notifications/worker";
+import { ProviderBusyError, type JobPayload, type Provider } from "@/lib/notifications/types";
+import { channelOrder, drainNotifications, runNotificationBatch } from "@/lib/notifications/worker";
 
 const job = (over: Partial<JobPayload> = {}): JobPayload => ({
   job_id: "j1",
@@ -91,7 +91,7 @@ describe("worker", () => {
     const complete = vi.fn(async () => {});
     const sms = ok("sms", "SM1");
     const r = await runNotificationBatch({ claim: async () => [job()], complete, providers: { whatsapp: failing("whatsapp"), sms }, appUrl: "https://x" });
-    expect(r).toEqual({ claimed: 1, sent: 1, failed: 0 });
+    expect(r).toEqual({ claimed: 1, sent: 1, failed: 0, postponed: 0 });
     expect(complete).toHaveBeenCalledWith("j1", { ok: true, channel: "sms", provider: "twilio", providerMessageId: "SM1" });
     expect((sms.send as ReturnType<typeof vi.fn>).mock.calls[0][0]).toBe("+16495550001");
   });
@@ -107,6 +107,103 @@ describe("worker", () => {
     const complete = vi.fn(async () => {});
     await runNotificationBatch({ claim: async () => [job()], complete, providers: {}, appUrl: "https://x" });
     expect(complete).toHaveBeenCalledWith("j1", { ok: false, error: "no_channel_available" });
+  });
+});
+
+describe("cola con muchos mensajes", () => {
+  /** Reloj simulado: `sleep` avanza el tiempo sin esperar de verdad. */
+  const clock = () => {
+    let t = 0;
+    return { now: () => t, sleep: async (ms: number) => { t += ms; } };
+  };
+  const queue = (n: number) => {
+    const pending = Array.from({ length: n }, (_, i) => job({ job_id: `j${i}`, channel: "email" }));
+    return { pending, claim: async (limit: number) => pending.splice(0, limit) };
+  };
+  const mail = (send: Provider["send"]): Provider => ({ name: "resend", channel: "email", send });
+
+  it("vacía la cola en varios lotes, cada mensaje una sola vez y sin pasar de 8 por segundo", async () => {
+    const c = clock();
+    const q = queue(120);
+    const at: number[] = [];
+    const done = new Set<string>();
+    const r = await drainNotifications({
+      claim: q.claim,
+      complete: async (id) => { expect(done.has(id)).toBe(false); done.add(id); },
+      providers: { email: mail(async () => { at.push(c.now()); return { id: "x" }; }) },
+      appUrl: "https://x",
+      ...c,
+    });
+    expect(r).toEqual({ claimed: 120, sent: 120, failed: 0, postponed: 0 });
+    expect(done.size).toBe(120);
+    for (const t of at) expect(at.filter((x) => x >= t && x < t + 1000).length).toBeLessThanOrEqual(10);
+  });
+
+  it("para al acabarse el tiempo y deja el resto en la cola", async () => {
+    const c = clock();
+    const q = queue(1000);
+    const r = await drainNotifications({ claim: q.claim, complete: async () => {}, providers: { email: mail(async () => ({ id: "x" })) }, appUrl: "https://x", ...c });
+    expect(r.sent).toBeGreaterThanOrEqual(150);
+    expect(c.now()).toBeLessThan(25_000);
+    expect(q.pending.length).toBe(1000 - r.sent);
+  });
+
+  it("un lote corto no se toma por cola vacía (los recordatorios pasados se descartan al reclamar)", async () => {
+    const lots = [[job({ job_id: "a", channel: "email" })], [job({ job_id: "b", channel: "email" })], []];
+    const r = await drainNotifications({ claim: async () => lots.shift() ?? [], complete: async () => {}, providers: { email: mail(async () => ({ id: "x" })) }, appUrl: "https://x", ...clock() });
+    expect(r.sent).toBe(2);
+  });
+
+  it("si Resend pide ir más despacio, espera y lo vuelve a enviar", async () => {
+    let n = 0;
+    const complete = vi.fn(async () => {});
+    const r = await runNotificationBatch({
+      claim: async () => [job({ channel: "email" })],
+      complete,
+      providers: { email: mail(async () => { if (n++ === 0) throw new ProviderBusyError("resend 429", "rate", 1000); return { id: "ok" }; }) },
+      appUrl: "https://x",
+      ...clock(),
+    });
+    expect(r.sent).toBe(1);
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
+
+  it("con el cupo agotado lo pospone sin gastar un intento y deja de reclamar", async () => {
+    const q = queue(60);
+    const complete = vi.fn(async () => {});
+    const postpone = vi.fn(async () => {});
+    const r = await drainNotifications({
+      claim: q.claim, complete, postpone,
+      providers: { email: mail(async () => { throw new ProviderBusyError("resend 429: daily_quota_exceeded", "quota"); }) },
+      appUrl: "https://x",
+      ...clock(),
+    });
+    expect(r).toEqual({ claimed: 25, sent: 0, failed: 0, postponed: 25 });
+    expect(complete).not.toHaveBeenCalled();
+    expect(postpone).toHaveBeenCalledWith("j0", 60, "email: resend 429: daily_quota_exceeded");
+    expect(q.pending.length).toBe(35);
+  });
+
+  it("si la base falla al cerrar un mensaje, los demás del lote se cierran igual y el error se ve", async () => {
+    const closed: string[] = [];
+    const q = queue(5);
+    await expect(
+      runNotificationBatch({
+        claim: q.claim,
+        complete: async (id) => { if (id === "j1") throw new Error("db"); closed.push(id); },
+        providers: { email: mail(async () => ({ id: "x" })) },
+        appUrl: "https://x",
+        ...clock(),
+      }),
+    ).rejects.toThrow("db");
+    expect(closed).toEqual(["j0", "j2", "j3", "j4"]);
+  });
+
+  it("Resend distingue cupo agotado de ir demasiado rápido", async () => {
+    const send = (body: string) =>
+      resendProvider("k", "f", (async () => new Response(body, { status: 429, headers: { "retry-after": "2" } })) as unknown as typeof fetch).send("a@b.co", renderMessage(job(), "https://x"));
+    await expect(send('{"name":"daily_quota_exceeded"}')).rejects.toMatchObject({ reason: "quota" });
+    await expect(send('{"name":"rate_limit_exceeded"}')).rejects.toMatchObject({ reason: "rate", retryAfterMs: 2000 });
   });
 });
 

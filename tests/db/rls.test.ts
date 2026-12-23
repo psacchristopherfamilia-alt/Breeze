@@ -303,3 +303,63 @@ describe("marca de administrador de la plataforma", () => {
     });
   });
 });
+
+describe("Explorar (explore_salons)", () => {
+  type Row = { id: string; from_cents: number | null; service_names: string; pros: { public_name: string }[] };
+  const explore = async (c: pg.PoolClient) => (await c.query("select public.explore_salons() r")).rows[0].r as Row[];
+
+  it("un visitante ve solo salones publicados que pueden recibir reservas, sin datos privados", async () => {
+    await as(pool, anon, async (c) => {
+      await withActivePlans(c);
+      const rows = await explore(c);
+      expect(rows.map((r) => r.id).sort()).toEqual([ID.salonA1, ID.salonA2, ID.salonB1].sort());
+      const a1 = rows.find((r) => r.id === ID.salonA1)!;
+      expect(a1.from_cents).toBe(2500);
+      expect(a1.service_names).toContain("Corte clásico");
+      expect(a1.pros.map((p) => p.public_name)).toEqual(expect.arrayContaining(["Carlos M.", "Andre W."]));
+      expect(Object.keys(a1).sort()).toEqual(
+        ["business_types", "cover_path", "from_cents", "id", "name", "pros", "rating_avg", "rating_count", "service_names", "slug", "zone"],
+      );
+      expect(JSON.stringify(rows)).not.toMatch(/Martínez|\+1649|@example\.com/);
+    });
+  });
+
+  it("sin publicar o suspendido no aparece, ni para su dueño", async () => {
+    await as(pool, anon, async (c) => {
+      await withActivePlans(c);
+      await asSuperuser(c);
+      await c.query("update public.salons set is_published = false where id = $1", [ID.salonA1]);
+      await c.query("update public.subscriptions set status = 'suspended' where organization_id = $1", [ID.orgB]);
+      for (const who of [anon, user(ID.ownerA), user(ID.ownerB)]) {
+        await switchTo(c, who);
+        expect((await explore(c)).map((r) => r.id)).toEqual([ID.salonA2]);
+      }
+    });
+  });
+
+  it("con más de 1000 servicios no se pierde el precio de ningún salón", async () => {
+    await as(pool, anon, async (c) => {
+      await withActivePlans(c);
+      await asSuperuser(c);
+      await c.query(
+        `insert into public.services (salon_id, category_code, name_en, name_es, duration_min, buffer_min, price_cents)
+         select x.salon_id, x.category_code, 'Service ' || i, 'Servicio ' || i, 30, 0, 9000 from public.services x, generate_series(1, 600) i where x.salon_id = any ($1::uuid[])`,
+        [[ID.salonA1, ID.salonA2, ID.salonB1]],
+      );
+      await switchTo(c, anon);
+      expect((await explore(c)).map((r) => r.from_cents).sort()).toEqual([2200, 2500, 3500]);
+    });
+  });
+});
+
+describe("permisos de uso masivo", () => {
+  it("un visitante no puede llamar a los ayudantes ni posponer mensajes", async () => {
+    await as(pool, anon, async (c) => {
+      expect(await attempt(c, () => c.query("select private.my_salon_ids('{owner}')"))).toBe("42501");
+      expect(await attempt(c, () => c.query("select public.postpone_notification_job(gen_random_uuid(), 5)"))).toBe("42501");
+      expect(await attempt(c, () => c.query("select public.staff_report($1, now() - interval '7 days', now())", [ID.salonA1]))).toBe("42501");
+      await switchTo(c, user(ID.ownerA));
+      expect(await attempt(c, () => c.query("select public.postpone_notification_job(gen_random_uuid(), 5)"))).toBe("42501");
+    });
+  });
+});

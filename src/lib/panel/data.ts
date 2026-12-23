@@ -94,12 +94,16 @@ export async function loadAgendaRange(supabase: Client, salonId: string, fromKey
 
   // Nombres y teléfonos de clientes (RLS: dueño/admin todos los de la organización; profesional, los suyos).
   const customerIds = [...new Set((appts.data ?? []).map((a) => a.customer_id))];
-  const { data: customers } = customerIds.length
-    ? await supabase.from("customers").select("id, first_name, last_name, phone").in("id", customerIds)
-    : { data: [] as { id: string; first_name: string; last_name: string; phone: string }[] };
+  // De 100 en 100: una semana muy llena haría una dirección demasiado larga y saldrían las citas sin nombre.
+  const chunks = Array.from({ length: Math.ceil(customerIds.length / 100) }, (_, i) => customerIds.slice(i * 100, i * 100 + 100));
+  const customers = new Map(
+    (await Promise.all(chunks.map((ids) => supabase.from("customers").select("id, first_name, last_name, phone").in("id", ids))))
+      .flatMap((r) => r.data ?? [])
+      .map((c) => [c.id, c]),
+  );
 
   const appointments: AgendaAppt[] = (appts.data ?? []).map((a) => {
-    const c = customers?.find((x) => x.id === a.customer_id);
+    const c = customers.get(a.customer_id);
     const group = a.booking_groups as { source: AgendaAppt["source"] } | { source: AgendaAppt["source"] }[] | null;
     return {
       id: a.id,

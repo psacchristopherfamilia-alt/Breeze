@@ -1,4 +1,4 @@
-import type { Channel, Provider, ProviderSet, RenderedMessage } from "./types";
+import { ProviderBusyError, type Channel, type Provider, type ProviderSet, type RenderedMessage } from "./types";
 import { metaWhatsAppProvider } from "./whatsapp";
 
 /**
@@ -29,7 +29,13 @@ export function resendProvider(apiKey: string, from: string, fetchImpl: typeof f
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({ from, to: [to], subject: m.subject, text: m.text, html: m.html }),
       });
-      if (!res.ok) throw new Error(`resend ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      if (!res.ok) {
+        const body = await res.text();
+        const message = `resend ${res.status}: ${body.slice(0, 200)}`;
+        if (res.status !== 429) throw new Error(message);
+        const seconds = Number(res.headers.get("retry-after"));
+        throw new ProviderBusyError(message, /quota/i.test(body) ? "quota" : "rate", Math.min(5, seconds > 0 ? seconds : 1) * 1000);
+      }
       return { id: ((await res.json()) as { id: string }).id };
     },
   };

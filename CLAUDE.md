@@ -79,7 +79,7 @@ Next.js App Router + TypeScript + Tailwind CSS + Supabase (Auth, Postgres, Realt
 
 ## Antiabuso y legal
 - Captcha Turnstile solo para reservas de INVITADO: `src/lib/captcha.ts` (servidor, falla cerrado) + `components/booking/Turnstile.tsx`. Se activa con `NEXT_PUBLIC_TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY`; sin ellas no hace nada. `confirmBooking` lo verifica antes de llamar a `book_appointment` (error `captcha_failed`).
-- Legal (BORRADOR): `/privacy`, `/terms`, `/business-terms` (`src/lib/legal/`). `config.ts` tiene los datos de la empresa y `reviewed: false` (muestra el aviso de borrador). **Antes de lanzar**: rellenar los [corchetes], revisión de un abogado de TCI y poner `reviewed: true`. Si cambia el producto (analítica, proveedores, datos), actualizar `content.ts` y subir `version`.
+- Legal (BORRADOR): `/privacy`, `/terms`, `/business-terms` (`src/lib/legal/`). `config.ts` tiene los datos de la empresa y `reviewed: false` (muestra el aviso de borrador). Datos del titular ya puestos (dic 2026); las páginas salen en Google, así que nunca dejes [corchetes]. **Antes de lanzar**: revisión de un abogado de TCI y poner `reviewed: true`. Si cambia el producto (analítica, proveedores, datos), actualizar `content.ts` y subir `version`.
 - Registro de negocio exige la casilla `acceptTerms`; se guardan `terms_accepted_at` y `terms_version` en el `user_metadata`. Reservar y crear cuenta de cliente muestran el aviso de aceptación (`LegalConsent`).
 
 ## Reglas técnicas no negociables
@@ -103,6 +103,7 @@ Next.js App Router + TypeScript + Tailwind CSS + Supabase (Auth, Postgres, Realt
 - **Catálogo público**: `anon` solo lee columnas públicas de `salons` (GRANT por columnas; sin `organization_id`, `no_show_*` ni `reminder_offsets_min`). Un negocio que no puede reservar (`private.org_can_book`, o sea suspendido) desaparece del catálogo, de `/explore` y de su página: `private.is_published_salon` y la política de `salons` lo exigen. Los tests de catálogo público dan plan activo a los negocios (`withActivePlans`).
 - **Servicios sugeridos**: `src/lib/panel/service-templates.ts` (30 servicios por tipo de negocio, precios orientativos en USD) + acción `addServiceTemplates` + bloque en `LiveServices`.
 - **QR del salón**: `components/panel/SalonQr.tsx` (librería `qrcode`, se genera en el navegador) en Ajustes.
+- **Logo en Google**: `src/app/favicon.ico` e `icon1.png` (Google no admite SVG). Si cambia `icon.svg`, regenera los dos.
 - **SEO**: `src/lib/site.ts` (`siteUrl()`), `robots.ts`, `sitemap.ts` (salones publicados), `opengraph-image.tsx`, `generateMetadata` + JSON-LD en `/s/[slug]`. `/b/[token]` no se indexa. `robots.txt` bloquea solo lo que Google no debe ni abrir (`/dashboard`, `/admin`, `/api/`, `/auth/`, `/b/`, `/r/`, `/live`); lo público que no debe salir en Google (entrar, crear cuenta, `/me`, `/negocios/equipo`) lleva `noindex` (`NOINDEX` en `src/lib/seo.ts`), porque una página bloqueada no deja leer su noindex. Cada página pública indexable declara su URL canónica (`canonical()`), y `/` redirige con 307 (temporal: el destino depende de si hay salones).
 - **Precios**: `/negocios/precios` (planes de la tabla `plans`, respaldo en `src/lib/plans.ts`).
 - **Factura/recibo**: `/dashboard/billing/[number]` (solo dueño, imprimible → «Guardar como PDF»).

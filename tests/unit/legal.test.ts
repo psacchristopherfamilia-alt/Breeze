@@ -43,8 +43,7 @@ describe("textos legales", () => {
     }
   });
 
-  it("antes de marcarlos como revisados, no pueden quedar datos [entre corchetes]", () => {
-    if (!LEGAL.reviewed) return; // mientras sea borrador, los marcadores son lo esperado
+  it("nunca quedan datos [entre corchetes], tampoco en borrador: estas páginas son públicas", () => {
     for (const v of [LEGAL.company, LEGAL.contactEmail, LEGAL.governingLaw]) expect(v).not.toMatch(/[[\]]/);
   });
 

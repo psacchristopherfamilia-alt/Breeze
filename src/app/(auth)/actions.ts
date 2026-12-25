@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { sendPasswordReset } from "@/lib/auth/password-reset";
 import { appOrigin, finishPendingSalon, homeFor, safeNext } from "@/lib/auth/server";
 import { LEGAL } from "@/lib/legal/config";
+import { createAccount, resendConfirmation, SignUpError, type NewAccount } from "@/lib/auth/sign-up";
 import { providersFromEnv } from "@/lib/notifications/providers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -34,9 +35,11 @@ function mapAuthError(code: string | undefined): string {
     case "email_exists":
       return "emailTaken";
     case "weak_password":
-      return "passwordTooShort";
+      return "passwordWeak";
     case "email_not_confirmed":
       return "emailNotConfirmed";
+    case "email_address_not_authorized":
+      return "mailUnavailable";
     case "over_request_rate_limit":
     case "over_email_send_rate_limit":
       return "rateLimited";
@@ -47,6 +50,23 @@ function mapAuthError(code: string | undefined): string {
   }
 }
 
+/** Lo necesario para mandar los correos de cuenta nosotros; null en local y vistas previas (sin clave de servidor). */
+async function accountMailer() {
+  const email = providersFromEnv().email;
+  if (!email || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  return { admin: createAdminClient(), email, origin: await appOrigin() };
+}
+
+/** Crea la cuenta y manda el correo de confirmación. Devuelve la clave del error, o undefined si salió bien. */
+async function register(mailer: NonNullable<Awaited<ReturnType<typeof accountMailer>>>, account: NewAccount): Promise<string | undefined> {
+  try {
+    console.log(`[breeze:signup] ${await createAccount(mailer, account)}`);
+  } catch (e) {
+    console.error("[breeze:signup] failed", e instanceof Error ? e.message : e);
+    return e instanceof SignUpError ? mapAuthError(e.code) : "mailUnavailable";
+  }
+}
+
 export async function signIn(_: FormState, fd: FormData): Promise<FormState> {
   if (!isSupabaseConfigured()) return { error: "notConfigured", values: keep(fd) };
   const parsed = signInSchema.safeParse(formToObject(fd));
@@ -54,7 +74,18 @@ export async function signIn(_: FormState, fd: FormData): Promise<FormState> {
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error) return { error: mapAuthError(error.code ?? "invalid_credentials"), values: keep(fd) };
+  if (error) {
+    // Supabase solo dice «sin confirmar» cuando la contraseña es correcta: es su dueño, le mandamos otro enlace.
+    const mailer = error.code === "email_not_confirmed" ? await accountMailer() : null;
+    if (mailer) {
+      after(() =>
+        resendConfirmation(mailer, parsed.data.email, parsed.data.password, safeNext(fd.get("next")))
+          .then((r) => console.log(`[breeze:signup] ${r}`))
+          .catch((e) => console.error("[breeze:signup] failed", e instanceof Error ? e.message : e)),
+      );
+    }
+    return { error: mapAuthError(error.code ?? "invalid_credentials"), values: keep(fd) };
+  }
 
   await finishPendingSalon(supabase, data.user);
   redirect(safeNext(fd.get("next")) ?? (await homeFor(supabase)));
@@ -67,12 +98,21 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   const { email, password, fullName, phone, locale } = parsed.data;
   const next = safeNext(fd.get("next")) ?? "/me";
 
+  const meta = { full_name: fullName, phone, locale, terms_accepted_at: new Date().toISOString(), terms_version: LEGAL.version };
+
+  const mailer = await accountMailer();
+  if (mailer) {
+    const failed = await register(mailer, { email, password, locale, data: { ...meta, pending_salon: null }, next });
+    if (failed) return { error: failed, values: keep(fd) };
+    redirect("/check-email");
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      data: { full_name: fullName, phone, locale, terms_accepted_at: new Date().toISOString(), terms_version: LEGAL.version },
+      data: meta,
       emailRedirectTo: `${await appOrigin()}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
@@ -86,34 +126,55 @@ export async function signUpSalon(_: FormState, fd: FormData): Promise<FormState
   if (!parsed.success) return { fields: fieldErrors(parsed.error), values: keep(fd) };
   const d = parsed.data;
 
+  const next = "/dashboard?welcome=1";
+  const meta = {
+    full_name: d.fullName,
+    phone: d.phone,
+    locale: d.locale,
+    terms_accepted_at: new Date().toISOString(),
+    terms_version: LEGAL.version,
+    pending_salon: {
+      orgName: d.orgName,
+      salonName: d.salonName,
+      businessTypes: d.businessTypes,
+      zone: d.zone,
+      salonPhone: d.salonPhone,
+      address: d.address,
+    },
+  };
+
+  const mailer = await accountMailer();
+  if (mailer) {
+    const failed = await register(mailer, { email: d.email, password: d.password, locale: d.locale, data: meta, next });
+    if (failed) return { error: failed, values: keep(fd) };
+    redirect("/check-email");
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: d.email,
     password: d.password,
     options: {
-      data: {
-        full_name: d.fullName,
-        phone: d.phone,
-        locale: d.locale,
-        terms_accepted_at: new Date().toISOString(),
-        terms_version: LEGAL.version,
-        pending_salon: {
-          orgName: d.orgName,
-          salonName: d.salonName,
-          businessTypes: d.businessTypes,
-          zone: d.zone,
-          salonPhone: d.salonPhone,
-          address: d.address,
-        },
-      },
-      emailRedirectTo: `${await appOrigin()}/auth/callback?next=${encodeURIComponent("/dashboard?welcome=1")}`,
+      data: meta,
+      emailRedirectTo: `${await appOrigin()}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
   if (error) return { error: mapAuthError(error.code), values: keep(fd) };
   if (!data.session) redirect("/check-email");
 
   await finishPendingSalon(supabase, data.user);
-  redirect("/dashboard?welcome=1");
+  redirect(next);
+}
+
+/** Botón «Confirmar y entrar» del correo de registro. El enlace se gasta aquí, no al abrir la página (igual que resetPassword). */
+export async function confirmAccount(_: { error?: string } | undefined, fd: FormData): Promise<{ error?: string } | undefined> {
+  if (!isSupabaseConfigured()) return { error: "notConfigured" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.verifyOtp({ type: "email", token_hash: String(fd.get("token") ?? "") });
+  if (error || !data.user) return { error: error?.code === "over_request_rate_limit" ? "rateLimited" : "confirmLinkInvalid" };
+  // Si el salón no se pudiera crear ahora, queda pendiente y se crea al volver a entrar.
+  await finishPendingSalon(supabase, data.user).catch((e) => console.error("[breeze:signup] salon", e instanceof Error ? e.message : e));
+  redirect(safeNext(fd.get("next")) ?? (await homeFor(supabase)));
 }
 
 export type ForgotState = { error?: string; fields?: Record<string, string>; typed?: string; sentTo?: string } | undefined;
@@ -128,13 +189,12 @@ export async function requestPasswordReset(_: ForgotState, fd: FormData): Promis
   const parsed = forgotPasswordSchema.safeParse(formToObject(fd));
   if (!parsed.success) return { fields: fieldErrors(parsed.error), typed };
 
-  const provider = providersFromEnv().email;
-  if (!provider || !process.env.SUPABASE_SERVICE_ROLE_KEY) return { error: "resetUnavailable", typed };
-  const origin = await appOrigin();
+  const mailer = await accountMailer();
+  if (!mailer) return { error: "mailUnavailable", typed };
   const { email, locale } = parsed.data;
   after(async () => {
     try {
-      const result = await sendPasswordReset({ admin: createAdminClient(), email: provider, origin }, email, locale);
+      const result = await sendPasswordReset(mailer, email, locale);
       console.log(`[breeze:reset] ${result}`);
     } catch (e) {
       console.error("[breeze:reset] failed", e instanceof Error ? e.message : e);
@@ -166,7 +226,7 @@ export async function resetPassword(prev: ResetState, fd: FormData): Promise<Res
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   // «Es la misma de antes»: ya sabe su contraseña y ya entró, no hay nada que corregir.
-  if (error && error.code !== "same_password") return { error: error.code === "weak_password" ? "passwordWeak" : mapAuthError(error.code), verified: user.id };
+  if (error && error.code !== "same_password") return { error: mapAuthError(error.code), verified: user.id };
 
   await supabase.auth.signOut({ scope: "others" }).catch(() => {}); // cierra las sesiones abiertas en otros aparatos
   await finishPendingSalon(supabase, user).catch(() => {});

@@ -1,10 +1,14 @@
 "use server";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { sendPasswordReset } from "@/lib/auth/password-reset";
 import { appOrigin, finishPendingSalon, homeFor, safeNext } from "@/lib/auth/server";
 import { LEGAL } from "@/lib/legal/config";
+import { providersFromEnv } from "@/lib/notifications/providers";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
-import { fieldErrors, formToObject, salonSignUpSchema, signInSchema, signUpSchema } from "@/lib/validation/auth";
+import { fieldErrors, forgotPasswordSchema, formToObject, newPasswordSchema, salonSignUpSchema, signInSchema, signUpSchema } from "@/lib/validation/auth";
 
 /** Estado que devuelven las acciones a los formularios: claves de traducción (auth.errors.*). */
 export type FormState =
@@ -110,6 +114,63 @@ export async function signUpSalon(_: FormState, fd: FormData): Promise<FormState
 
   await finishPendingSalon(supabase, data.user);
   redirect("/dashboard?welcome=1");
+}
+
+export type ForgotState = { error?: string; fields?: Record<string, string>; typed?: string; sentTo?: string } | undefined;
+
+/**
+ * «¿Olvidaste tu contraseña?»: responde siempre lo mismo, exista o no la cuenta (así nadie averigua quién usa Breeze),
+ * y por eso el trabajo se hace después de responder. Solo falla a la vista si el envío no está configurado.
+ */
+export async function requestPasswordReset(_: ForgotState, fd: FormData): Promise<ForgotState> {
+  const typed = String(fd.get("email") ?? "");
+  if (!isSupabaseConfigured()) return { error: "notConfigured", typed };
+  const parsed = forgotPasswordSchema.safeParse(formToObject(fd));
+  if (!parsed.success) return { fields: fieldErrors(parsed.error), typed };
+
+  const provider = providersFromEnv().email;
+  if (!provider || !process.env.SUPABASE_SERVICE_ROLE_KEY) return { error: "resetUnavailable", typed };
+  const origin = await appOrigin();
+  const { email, locale } = parsed.data;
+  after(async () => {
+    try {
+      const result = await sendPasswordReset({ admin: createAdminClient(), email: provider, origin }, email, locale);
+      console.log(`[breeze:reset] ${result}`);
+    } catch (e) {
+      console.error("[breeze:reset] failed", e instanceof Error ? e.message : e);
+    }
+  });
+  return { sentTo: email };
+}
+
+export type ResetState = { error?: string; fields?: Record<string, string>; verified?: string; done?: string } | undefined;
+
+/**
+ * Guarda la contraseña nueva. El enlace se gasta aquí, al enviar el formulario, y no al abrir la página:
+ * así funciona en cualquier teléfono y los antivirus que abren los enlaces del correo no lo inutilizan.
+ */
+export async function resetPassword(prev: ResetState, fd: FormData): Promise<ResetState> {
+  if (!isSupabaseConfigured()) return { error: "notConfigured" };
+  const parsed = newPasswordSchema.safeParse(formToObject(fd));
+  if (!parsed.success) return { fields: fieldErrors(parsed.error), verified: prev?.verified };
+
+  const supabase = await createClient();
+  // Si la contraseña anterior no se aceptó, el enlace ya se gastó: seguimos solo si la sesión es de esa misma cuenta.
+  const current = prev?.verified ? (await supabase.auth.getUser()).data.user : null;
+  let user = current && current.id === prev?.verified ? current : null;
+  if (!user) {
+    const { data, error } = await supabase.auth.verifyOtp({ type: "recovery", token_hash: String(fd.get("token") ?? "") });
+    if (error || !data.user) return { error: error?.code === "over_request_rate_limit" ? "rateLimited" : "resetLinkInvalid" };
+    user = data.user;
+  }
+
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  // «Es la misma de antes»: ya sabe su contraseña y ya entró, no hay nada que corregir.
+  if (error && error.code !== "same_password") return { error: error.code === "weak_password" ? "passwordWeak" : mapAuthError(error.code), verified: user.id };
+
+  await supabase.auth.signOut({ scope: "others" }).catch(() => {}); // cierra las sesiones abiertas en otros aparatos
+  await finishPendingSalon(supabase, user).catch(() => {});
+  return { done: await homeFor(supabase) };
 }
 
 /** Cierra la sesión. El formulario indica a dónde volver (`to`): el cliente a /explore, el negocio a /negocios. */

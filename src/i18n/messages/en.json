@@ -565,6 +565,7 @@
       "title": "Welcome back",
       "subtitle": "Sign in to manage your bookings.",
       "submit": "Sign in",
+      "forgot": "Forgot your password?",
       "noAccount": "New to Breeze?",
       "createAccount": "Create an account",
       "isSalon": "Own a salon, spa or barbershop?",
@@ -577,6 +578,29 @@
       "teamLink": "Join your team",
       "toClients": "Looking to book an appointment? Breeze for clients →",
       "businessLink": "Breeze Negocios →"
+    },
+    "forgotPassword": {
+      "title": "Reset your password",
+      "subtitle": "Enter your account email and we'll send you a link to choose a new one.",
+      "submit": "Send link",
+      "sentTitle": "Check your email",
+      "sentBody": "If there's a Breeze account for {email}, a link to choose a new password will arrive in a couple of minutes.",
+      "sentSpam": "Can't find it? Check your spam folder and make sure the email is spelled correctly.",
+      "again": "Use a different email",
+      "back": "Back to sign in"
+    },
+    "resetPassword": {
+      "title": "Choose a new password",
+      "subtitle": "You'll use it to sign in to Breeze from now on.",
+      "password": "New password",
+      "confirm": "Repeat the password",
+      "submit": "Save password",
+      "doneTitle": "Password changed",
+      "doneBody": "You're signed in with your new password. We signed you out on your other devices.",
+      "continue": "Continue",
+      "badTitle": "This link no longer works",
+      "badBody": "Each link works only once and expires soon. Ask for a new one and it will arrive in a couple of minutes.",
+      "askAgain": "Ask for a new link"
     },
     "signup": {
       "title": "Create your account",
@@ -633,7 +657,11 @@
       "inviteWrongAccount": "This invitation was sent to a different email or phone.",
       "generic": "Something went wrong. Please try again.",
       "acceptTerms": "You must accept the terms to register your business.",
-      "accountOwnerCannotDelete": "You own a business on Breeze. Contact us to close the business first."
+      "accountOwnerCannotDelete": "You own a business on Breeze. Contact us to close the business first.",
+      "passwordsDiffer": "The two passwords don't match.",
+      "passwordWeak": "That password is easy to guess. Try a longer one.",
+      "resetLinkInvalid": "This link was already used or has expired.",
+      "resetUnavailable": "We can't send the email right now. Please try again later."
     }
   },
   "guest": {

@@ -124,3 +124,27 @@ describe("gestión directa con RLS desde el panel", () => {
     expect(await attempt(c, () => c.query("insert into public.time_off (professional_id, starts_at, ends_at) values ($1, now(), now() + interval '1 hour')", [ID.carlos]))).toBe("42501");
   });
 });
+
+describe("correo para las respuestas de los clientes", () => {
+  const set = (id: string, v: string | null) => c.query("update public.salons set reply_email = $2 where id = $1", [id, v]);
+
+  it("el dueño lo pone y lo quita en su salón, no en el de otro", async () => {
+    await switchTo(c, user(ID.ownerA));
+    expect((await set(ID.salonA1, "hola@coral.tc")).rowCount).toBe(1);
+    expect((await set(ID.salonA1, null)).rowCount).toBe(1);
+    expect((await set(ID.salonB1, "robo@x.com")).rowCount).toBe(0);
+  });
+
+  it("rechaza lo que no es un solo correo", async () => {
+    await switchTo(c, user(ID.ownerA));
+    for (const bad of ["hola", "a@b", "a@b.com, c@d.com", "a b@c.com", "<a@b.com>", "a@b.com\nBcc: x@y.com"]) {
+      expect(await attempt(c, () => set(ID.salonA1, bad))).toBe("23514");
+    }
+  });
+
+  it("un visitante sin cuenta no lo ve ni lo cambia", async () => {
+    await switchTo(c, anon);
+    expect(await attempt(c, () => c.query("select reply_email from public.salons"))).toBe("42501");
+    expect(await attempt(c, () => set(ID.salonA1, "x@y.com"))).toBe("42501");
+  });
+});

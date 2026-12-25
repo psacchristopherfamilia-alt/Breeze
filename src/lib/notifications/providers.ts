@@ -27,7 +27,7 @@ export function resendProvider(apiKey: string, from: string, fetchImpl: typeof f
       const res = await fetchImpl("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from, to: [to], subject: m.subject, text: m.text, html: m.html }),
+        body: JSON.stringify({ from, to: [to], subject: m.subject, text: m.emailText ?? m.text, html: m.html, ...(m.replyTo ? { reply_to: m.replyTo } : {}) }),
       });
       if (!res.ok) {
         const body = await res.text();

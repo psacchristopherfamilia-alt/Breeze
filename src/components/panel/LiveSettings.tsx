@@ -21,6 +21,7 @@ interface Settings {
   name: string;
   address: string;
   phone: string;
+  replyEmail: string;
   zone: string;
   businessTypes: BT[];
   slotStepMin: number;
@@ -100,6 +101,11 @@ export function LiveSettings({
               <input value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} className="mt-1 w-full rounded-xl bg-foam px-3 py-2.5 ring-1 ring-breeze-100" />
             </label>
           ))}
+          <label className="block sm:col-span-2">
+            <span className="text-xs font-bold text-ink/70">{t("settings.fields.replyEmail")}</span>
+            <input type="email" autoComplete="email" value={f.replyEmail} onChange={(e) => setF({ ...f, replyEmail: e.target.value })} className="mt-1 w-full rounded-xl bg-foam px-3 py-2.5 ring-1 ring-breeze-100" />
+            <span className="mt-1 block text-xs text-ink/70">{t("settings.hints.replyEmail")}</span>
+          </label>
           <label className="block">
             <span className="text-xs font-bold text-ink/70">{t("auth.fields.zone")}</span>
             <select value={f.zone} onChange={(e) => setF({ ...f, zone: e.target.value })} className="mt-1 w-full rounded-xl bg-foam px-3 py-2.5 ring-1 ring-breeze-100">
@@ -144,7 +150,7 @@ export function LiveSettings({
 
         <button disabled={pending}
           onClick={() => start(async () => report(await saveSettings(salon.id, {
-            name: f.name, address: f.address || null, phone: f.phone || null, zone: f.zone as (typeof ZONES)[number], businessTypes: f.businessTypes,
+            name: f.name, address: f.address || null, phone: f.phone || null, replyEmail: f.replyEmail || null, zone: f.zone as (typeof ZONES)[number], businessTypes: f.businessTypes,
             slotStepMin: f.slotStepMin as 15, minLeadTimeMin: f.minLeadTimeMin, maxAdvanceDays: f.maxAdvanceDays,
             cancellationWindowHours: f.cancellationWindowHours, noShowBlockEnabled: f.noShowBlockEnabled, noShowThreshold: f.noShowThreshold,
             reminderOffsetsMin: f.reminderOffsetsMin,

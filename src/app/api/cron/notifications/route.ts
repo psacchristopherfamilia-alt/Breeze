@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isCronAuthorized } from "@/lib/cron-auth";
 import { providersFromEnv } from "@/lib/notifications/providers";
+import { withReplyEmails } from "@/lib/notifications/reply-to";
 import type { JobPayload } from "@/lib/notifications/types";
 import { drainNotifications } from "@/lib/notifications/worker";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -28,7 +29,7 @@ async function handle(req: NextRequest) {
     async claim(limit) {
       const { data, error } = await supabase.rpc("claim_notification_jobs", { p_limit: limit });
       if (error) throw error;
-      return (data ?? []) as unknown as JobPayload[];
+      return withReplyEmails((data ?? []) as unknown as JobPayload[], (slugs) => supabase.from("salons").select("slug, reply_email").in("slug", slugs));
     },
     async complete(jobId, r) {
       const { error } = await supabase.rpc("complete_notification_job", {

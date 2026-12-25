@@ -12,7 +12,7 @@ export interface JobPayload {
   /** Consentimiento + plan con WhatsApp + cupo del mes. Lo decide la base de datos; sin él no se usa WhatsApp. */
   whatsapp_allowed?: boolean;
   customer: { first_name: string; phone: string | null; email: string | null; whatsapp_opt_in: boolean };
-  salon: { name: string; slug: string; phone: string | null; address: string | null; cancellation_window_hours: number };
+  salon: { name: string; slug: string; phone: string | null; address: string | null; cancellation_window_hours: number; /** A dónde llegan las respuestas del cliente. */ reply_email?: string | null };
   items: { service_name_en: string; service_name_es: string; starts_at: string; ends_at: string; professional: string }[];
 }
 
@@ -28,6 +28,10 @@ export interface RenderedMessage {
   subject: string;
   text: string;
   html: string;
+  /** Solo correo: el texto más la línea de «cómo contestar». */
+  emailText?: string;
+  /** Solo correo: dirección a la que llegan las respuestas. */
+  replyTo?: string;
   whatsapp?: WhatsAppTemplate;
 }
 

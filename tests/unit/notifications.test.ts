@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { consoleProvider, providersFromEnv, resendProvider, twilioProvider } from "@/lib/notifications/providers";
+import { withReplyEmails } from "@/lib/notifications/reply-to";
 import { SIGNATURE, renderMessage } from "@/lib/notifications/templates";
 import { ProviderBusyError, type JobPayload, type Provider } from "@/lib/notifications/types";
 import { channelOrder, drainNotifications, runNotificationBatch } from "@/lib/notifications/worker";
@@ -52,6 +53,7 @@ describe("plantillas", () => {
     expect(m.html).not.toContain("<script>");
     expect(m.html).toContain("&lt;script&gt;");
     expect(m.html).toContain('<a href="https://breeze.tc/b/');
+    expect(m.html).toContain("word-break:break-all"); // el enlace privado (64 caracteres) no se sale en el teléfono
   });
 
   it("varios servicios: una línea por servicio", () => {
@@ -242,5 +244,50 @@ describe("proveedores (HTTP simulado)", () => {
     expect(providersFromEnv({}).email?.name).toBe("console");
     const live = providersFromEnv({ NOTIFICATIONS_PROVIDER: "live", RESEND_API_KEY: "k", EMAIL_FROM: "a@b.c" });
     expect(Object.keys(live)).toEqual(["email"]);
+  });
+});
+
+describe("respuestas de los clientes por correo", () => {
+  const withMail = (reply_email: string | null, over: Partial<JobPayload> = {}) => job({ salon: { ...job().salon, reply_email }, ...over });
+
+  it("con correo del salón: las respuestas le llegan a él y el correo lo dice", async () => {
+    const m = renderMessage(withMail("hola@coral.tc"), "https://x");
+    expect(m.replyTo).toBe("hola@coral.tc");
+    expect(m.emailText).toContain("Responde a este correo y le llega directo a Coral Barber.");
+    expect(m.html).toContain("Responde a este correo");
+    expect(m.emailText!.trim().endsWith(SIGNATURE)).toBe(true);
+    const f = vi.fn(async () => new Response(JSON.stringify({ id: "e1" }), { status: 200 }));
+    await resendProvider("k", "Breeze <citas@x.com>", f as unknown as typeof fetch).send("a@b.com", m);
+    const body = JSON.parse((f.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+    expect(body.reply_to).toBe("hola@coral.tc");
+    expect(body.from).toBe("Breeze <citas@x.com>");
+    expect(body.text).toBe(m.emailText);
+  });
+
+  it("sin correo del salón: pide no responder y da el teléfono, en los dos idiomas", async () => {
+    const es = renderMessage(withMail(null), "https://x");
+    expect(es.replyTo).toBeUndefined();
+    expect(es.emailText).toContain("No respondas a este correo: nadie lee este buzón. Para hablar con Coral Barber, llama al +16490000101.");
+    const en = renderMessage(withMail(null, { locale: "en" }), "https://x");
+    expect(en.html).toContain("no one reads this mailbox. To talk to Coral Barber, call +16490000101.");
+    const f = vi.fn(async () => new Response(JSON.stringify({ id: "e1" }), { status: 200 }));
+    await resendProvider("k", "f@x.com", f as unknown as typeof fetch).send("a@b.com", es);
+    expect(JSON.parse((f.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)).not.toHaveProperty("reply_to");
+  });
+
+  it("WhatsApp y SMS no hablan de responder al correo", () => {
+    for (const mail of [null, "hola@coral.tc"]) expect(renderMessage(withMail(mail), "https://x").text).not.toMatch(/correo|buzón/);
+  });
+
+  it("cada mensaje recibe el correo de SU salón", async () => {
+    const jobs = [job(), job({ job_id: "j2", salon: { ...job().salon, slug: "otro" } }), job({ job_id: "j3" })];
+    const lookup = vi.fn(async () => ({ data: [{ slug: "coral-barber", reply_email: "a@coral.tc" }, { slug: "otro", reply_email: null }], error: null }));
+    expect((await withReplyEmails(jobs, lookup)).map((j) => j.salon.reply_email)).toEqual(["a@coral.tc", null, "a@coral.tc"]);
+    expect(lookup).toHaveBeenCalledWith(["coral-barber", "otro"]);
+  });
+
+  it("si la consulta falla, los mensajes salen igual", async () => {
+    expect(await withReplyEmails([job()], async () => ({ data: null, error: new Error("x") }))).toEqual([job()]);
+    expect(await withReplyEmails([job()], async () => { throw new Error("x"); })).toEqual([job()]);
   });
 });

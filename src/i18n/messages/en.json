@@ -688,13 +688,15 @@
       "minLead": "Minimum notice (minutes)",
       "maxAdvance": "Book up to (days ahead)",
       "noShowBlock": "Block online booking after no-shows",
-      "noShowThreshold": "No-shows before blocking"
+      "noShowThreshold": "No-shows before blocking",
+      "replyEmail": "Email for client replies"
     },
     "hints": {
       "cancellationWindow": "Clients can cancel or reschedule online until this many hours before.",
       "minLead": "E.g. 60 = no bookings in the next hour.",
       "maxAdvance": "How far ahead clients can book.",
-      "noShowThreshold": "The client can still book by phone."
+      "noShowThreshold": "The client can still book by phone.",
+      "replyEmail": "When a client replies to a confirmation or a reminder, it goes to this email. Clients will see it. If you leave it empty, the message asks them to call you instead."
     },
     "saved": "Saved.",
     "closures": "Closures",

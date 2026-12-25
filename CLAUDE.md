@@ -69,6 +69,7 @@ Next.js App Router + TypeScript + Tailwind CSS + Supabase (Auth, Postgres, Realt
 - Server actions en `src/app/(auth)/actions.ts` devuelven CLAVES de traducción (`auth.errors.*`), nunca texto.
 - Validación con zod en `src/lib/validation/` (compartida cliente/servidor). Teléfonos con `normalizePhone` (= `private.normalize_phone` en SQL).
 - Redirecciones solo internas con `safeNext`.
+- **¿Olvidaste tu contraseña?** (`/forgot-password` → correo → `/reset-password?token=…`): el correo lo manda Breeze con Resend (`src/lib/auth/password-reset.ts`), no Supabase, porque el envío de fábrica de Supabase solo llega a miembros de nuestro equipo y manda 2 por hora. La pantalla responde igual exista o no la cuenta; máximo un correo cada 2 minutos y 5 al día por cuenta (`app_metadata.password_reset`). El token se gasta al guardar la contraseña, no al abrir la página. En las vistas previas de Vercel no hay clave de servidor: sale «no podemos enviar el correo». **Pendiente**: la confirmación de registro (`signUp`, `signUpSalon`) todavía depende del envío de Supabase.
 - Sesiones anónimas ACTIVADAS solo para pantallas Breeze Live. Triggers `private.block_anonymous` en `organizations`, `memberships` (salvo rol `display`) y `customers` impiden que una sesión anónima cree negocios, acepte invitaciones o reserve.
 
 ## Dos puertas (cliente / negocios)

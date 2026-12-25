@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/explore", "/negocios", "/negocios/precios", "/privacy", "/terms", "/business-terms", "/s/island-fade", "/login", "/signup"];
+const PAGES = ["/", "/explore", "/negocios", "/negocios/precios", "/privacy", "/terms", "/business-terms", "/s/island-fade", "/login", "/signup", "/forgot-password", "/reset-password?token=x"];
 
 test.describe("páginas públicas", () => {
   for (const path of PAGES) {
@@ -74,7 +74,7 @@ test.describe("rutas privadas", () => {
   });
 
   test("entrar, crear cuenta y mis citas llevan noindex; el catálogo no", async ({ page }) => {
-    for (const p of ["/login", "/signup", "/signup/salon", "/me", "/negocios/equipo"]) {
+    for (const p of ["/login", "/forgot-password", "/reset-password", "/signup", "/signup/salon", "/me", "/negocios/equipo"]) {
       await page.goto(p);
       await expect(page.locator('meta[name="robots"]'), p).toHaveAttribute("content", /noindex/);
     }

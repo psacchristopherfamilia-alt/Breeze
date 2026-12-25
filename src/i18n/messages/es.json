@@ -565,6 +565,7 @@
       "title": "Hola de nuevo",
       "subtitle": "Entra para gestionar tus citas.",
       "submit": "Entrar",
+      "forgot": "¿Olvidaste tu contraseña?",
       "noAccount": "¿Nuevo en Breeze?",
       "createAccount": "Crear una cuenta",
       "isSalon": "¿Tienes un salón, spa o barbería?",
@@ -577,6 +578,29 @@
       "teamLink": "Únete a tu equipo",
       "toClients": "¿Quieres reservar una cita? Breeze para clientes →",
       "businessLink": "Breeze Negocios →"
+    },
+    "forgotPassword": {
+      "title": "Recupera tu contraseña",
+      "subtitle": "Escribe el correo de tu cuenta y te enviamos un enlace para elegir una nueva.",
+      "submit": "Enviar enlace",
+      "sentTitle": "Revisa tu correo",
+      "sentBody": "Si hay una cuenta de Breeze con {email}, en un par de minutos te llega un enlace para elegir una contraseña nueva.",
+      "sentSpam": "¿No lo encuentras? Mira en la carpeta de spam y comprueba que el correo esté bien escrito.",
+      "again": "Usar otro correo",
+      "back": "Volver a entrar"
+    },
+    "resetPassword": {
+      "title": "Elige una contraseña nueva",
+      "subtitle": "Con ella vas a entrar a Breeze a partir de ahora.",
+      "password": "Contraseña nueva",
+      "confirm": "Repite la contraseña",
+      "submit": "Guardar contraseña",
+      "doneTitle": "Contraseña cambiada",
+      "doneBody": "Ya entraste con tu contraseña nueva. Cerramos tu sesión en los demás aparatos.",
+      "continue": "Continuar",
+      "badTitle": "Este enlace ya no sirve",
+      "badBody": "Cada enlace se usa una sola vez y caduca pronto. Pide otro y te llega en un par de minutos.",
+      "askAgain": "Pedir otro enlace"
     },
     "signup": {
       "title": "Crea tu cuenta",
@@ -633,7 +657,11 @@
       "inviteWrongAccount": "Esta invitación se envió a otro correo o teléfono.",
       "generic": "Algo salió mal. Inténtalo de nuevo.",
       "acceptTerms": "Debes aceptar los términos para registrar tu negocio.",
-      "accountOwnerCannotDelete": "Eres dueño de un negocio en Breeze. Escríbenos para cerrar primero el negocio."
+      "accountOwnerCannotDelete": "Eres dueño de un negocio en Breeze. Escríbenos para cerrar primero el negocio.",
+      "passwordsDiffer": "Las dos contraseñas no son iguales.",
+      "passwordWeak": "Esa contraseña es fácil de adivinar. Prueba con otra más larga.",
+      "resetLinkInvalid": "Este enlace ya se usó o caducó.",
+      "resetUnavailable": "Ahora mismo no podemos enviar el correo. Inténtalo más tarde."
     }
   },
   "guest": {

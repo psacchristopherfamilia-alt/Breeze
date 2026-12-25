@@ -13,7 +13,7 @@ async function settle(page: Page) {
  * Accesibilidad automática (axe, WCAG 2.1 A/AA) en las pantallas públicas.
  * Solo falla con problemas "serious" o "critical": los menores se revisan a mano.
  */
-const PAGES = ["/explore", "/s/island-fade", "/negocios", "/negocios/precios", "/privacy", "/login", "/no-existe-esta-pagina"];
+const PAGES = ["/explore", "/s/island-fade", "/negocios", "/negocios/precios", "/privacy", "/login", "/forgot-password", "/reset-password?token=x", "/no-existe-esta-pagina"];
 
 for (const path of PAGES) {
   test(`${path} no tiene problemas graves de accesibilidad`, async ({ page }) => {

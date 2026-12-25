@@ -34,6 +34,9 @@ function LoginForm() {
         <FormError error={state?.error ?? linkError} />
         <Field name="email" defaultValue={v("email")} type="email" label={t("fields.email")} autoComplete="email" error={state?.fields?.email} />
         <Field name="password" type="password" label={t("fields.password")} autoComplete="current-password" error={state?.fields?.password} />
+        <p className="text-right text-sm">
+          <Link href={`/forgot-password${forBusiness ? "?for=negocios" : ""}`} className="inline-block py-1 font-bold text-lagoon">{t("login.forgot")}</Link>
+        </p>
         <SubmitButton>{t("login.submit")}</SubmitButton>
       </form>
       <div className="mt-5 space-y-1 border-t border-breeze-100 pt-4 text-center text-sm">

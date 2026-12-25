@@ -27,6 +27,12 @@ const locale = z.enum(["en", "es"]).catch("en");
 
 export const signInSchema = z.object({ email, password: z.string().min(1, "required") });
 
+export const forgotPasswordSchema = z.object({ email, locale });
+
+export const newPasswordSchema = z
+  .object({ password, confirm: z.string() })
+  .refine((d) => d.password === d.confirm, { path: ["confirm"], message: "passwordsDiffer" });
+
 export const signUpSchema = z.object({
   fullName: z.string().trim().min(2, "nameTooShort").max(120),
   email,

@@ -460,6 +460,7 @@ const settingsSchema = z.object({
   name: z.string().trim().min(2).max(120),
   address: z.string().trim().max(200).nullable(),
   phone: z.string().nullable(),
+  replyEmail: z.string().trim().max(254).nullable().default(null),
   zone: z.enum(ZONES),
   businessTypes: z.array(z.enum(["barbershop", "salon", "spa"])).min(1),
   slotStepMin: z.union([z.literal(5), z.literal(10), z.literal(15), z.literal(20), z.literal(30), z.literal(60)]),
@@ -477,6 +478,8 @@ export async function saveSettings(salonId: string, input: z.input<typeof settin
   const d = p.data;
   const phone = d.phone ? normalizePhone(d.phone) : null;
   if (d.phone && !phone) return { ok: false, error: "phone_required" };
+  const replyEmail = d.replyEmail?.toLowerCase() || null;
+  if (replyEmail && !z.email().safeParse(replyEmail).success) return { ok: false, error: "invalid_email" };
   const supabase = await createClient();
   const { error, count } = await supabase
     .from("salons")
@@ -485,6 +488,7 @@ export async function saveSettings(salonId: string, input: z.input<typeof settin
         name: d.name,
         address: d.address || null,
         phone,
+        reply_email: replyEmail,
         zone: d.zone,
         business_types: d.businessTypes,
         slot_step_min: d.slotStepMin,

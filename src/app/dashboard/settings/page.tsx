@@ -13,7 +13,7 @@ export default async function SettingsPage() {
   const [{ data: s }, { data: closures }, { data: devices }, { data: photos }] = await Promise.all([
     supabase
       .from("salons")
-      .select("id, name, slug, address, phone, zone, business_types, slot_step_min, min_lead_time_min, max_advance_days, cancellation_window_hours, no_show_block_enabled, no_show_threshold, reminder_offsets_min, is_published, logo_path, cover_path")
+      .select("id, name, slug, address, phone, reply_email, zone, business_types, slot_step_min, min_lead_time_min, max_advance_days, cancellation_window_hours, no_show_block_enabled, no_show_threshold, reminder_offsets_min, is_published, logo_path, cover_path")
       .eq("id", ctx.current.salonId)
       .single(),
     supabase.from("salon_closures").select("id, starts_at, ends_at, reason_en").eq("salon_id", ctx.current.salonId).gt("ends_at", new Date().toISOString()).order("starts_at"),
@@ -31,6 +31,7 @@ export default async function SettingsPage() {
         name: s.name,
         address: s.address ?? "",
         phone: s.phone ?? "",
+        replyEmail: s.reply_email ?? "",
         zone: s.zone,
         businessTypes: s.business_types,
         slotStepMin: s.slot_step_min,

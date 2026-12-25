@@ -18,6 +18,8 @@ const T = {
     call: (p: string) => `Need to change it? Call ${p}.`,
     policy: (h: number) => `Free cancellation up to ${h} h before.`,
     rebook: "Book again:",
+    reply: (s: string) => `Questions? Reply to this email and it goes straight to ${s}.`,
+    noReply: (s: string, p: string | null) => `Please don't reply to this email: no one reads this mailbox.${p ? ` To talk to ${s}, call ${p}.` : ""}`,
     with: "with",
   },
   es: {
@@ -29,6 +31,8 @@ const T = {
     call: (p: string) => `¿Necesitas cambiarla? Llama al ${p}.`,
     policy: (h: number) => `Cancelación gratis hasta ${h} h antes.`,
     rebook: "Reserva de nuevo:",
+    reply: (s: string) => `¿Dudas? Responde a este correo y le llega directo a ${s}.`,
+    noReply: (s: string, p: string | null) => `No respondas a este correo: nadie lee este buzón.${p ? ` Para hablar con ${s}, llama al ${p}.` : ""}`,
     with: "con",
   },
 } as const;
@@ -59,8 +63,11 @@ export function renderMessage(job: JobPayload, appUrl: string): RenderedMessage 
   lines.push(SIGNATURE);
 
   const text = lines.join("\n");
-  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#0f2a33">${lines
-    .map((l) => `<p style="margin:0 0 8px">${escapeHtml(l).replace(/(https?:\/\/\S+)/g, '<a href="$1" style="color:#0e7c86">$1</a>')}</p>`)
+  // WhatsApp y SMS usan `text`; solo el correo explica a dónde llegan las respuestas.
+  const replyTo = job.salon.reply_email || undefined;
+  const mail = [...lines.slice(0, -1), replyTo ? t.reply(job.salon.name) : t.noReply(job.salon.name, job.salon.phone), SIGNATURE];
+  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#0f2a33">${mail
+    .map((l) => `<p style="margin:0 0 8px">${escapeHtml(l).replace(/(https?:\/\/\S+)/g, '<a href="$1" style="color:#0e7c86;word-break:break-all">$1</a>')}</p>`)
     .join("")}</div>`;
-  return { subject: `${k.subject} · ${job.salon.name}`, text, html, whatsapp: whatsappTemplate(job, appUrl) };
+  return { subject: `${k.subject} · ${job.salon.name}`, text, html, emailText: mail.join("\n"), replyTo, whatsapp: whatsappTemplate(job, appUrl) };
 }

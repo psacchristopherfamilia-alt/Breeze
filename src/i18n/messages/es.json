@@ -688,13 +688,15 @@
       "minLead": "Antelación mínima (minutos)",
       "maxAdvance": "Reservar hasta (días)",
       "noShowBlock": "Bloquear la reserva en línea tras ausencias",
-      "noShowThreshold": "Ausencias antes de bloquear"
+      "noShowThreshold": "Ausencias antes de bloquear",
+      "replyEmail": "Correo para las respuestas de tus clientes"
     },
     "hints": {
       "cancellationWindow": "Los clientes pueden cancelar o reprogramar en línea hasta estas horas antes.",
       "minLead": "P. ej. 60 = nadie reserva para la próxima hora.",
       "maxAdvance": "Con cuánta antelación pueden reservar.",
-      "noShowThreshold": "El cliente aún puede reservar por teléfono."
+      "noShowThreshold": "El cliente aún puede reservar por teléfono.",
+      "replyEmail": "Cuando un cliente responde a una confirmación o a un recordatorio, le llega a este correo. Tus clientes lo verán. Si lo dejas vacío, el mensaje les pide que te llamen."
     },
     "saved": "Guardado.",
     "closures": "Cierres",

@@ -622,9 +622,17 @@
     },
     "checkEmail": {
       "title": "Revisa tu correo",
-      "body": "Te enviamos un enlace para confirmar tu cuenta. Ábrelo en este dispositivo para continuar.",
+      "body": "Te enviamos un correo a la dirección que escribiste. Ábrelo y sigue el enlace para continuar.",
       "spam": "¿No lo encuentras? Mira en la carpeta de spam.",
       "back": "Volver a entrar"
+    },
+    "confirmEmail": {
+      "title": "Confirma tu cuenta",
+      "body": "Un toque más y entras a Breeze.",
+      "submit": "Confirmar y entrar",
+      "badTitle": "Este enlace ya no sirve",
+      "badBody": "Cada enlace se usa una sola vez y caduca pronto. Si ya confirmaste, entra normal. Si no, entra con tu correo y contraseña y te enviamos otro enlace.",
+      "login": "Ir a entrar"
     },
     "invite": {
       "title": "Te invitaron a Breeze",
@@ -647,7 +655,7 @@
       "pickZone": "Elige una zona.",
       "notConfigured": "Supabase aún no está conectado. Esto es el prototipo.",
       "invalidCredentials": "Correo o contraseña incorrectos.",
-      "emailNotConfirmed": "Primero confirma tu correo (revisa tu bandeja).",
+      "emailNotConfirmed": "Primero confirma tu correo: te enviamos el enlace a tu bandeja. Mira también en spam.",
       "emailTaken": "Ya existe una cuenta con ese correo.",
       "rateLimited": "Demasiados intentos. Espera un minuto.",
       "linkInvalid": "El enlace no es válido o caducó. Vuelve a entrar.",
@@ -661,7 +669,8 @@
       "passwordsDiffer": "Las dos contraseñas no son iguales.",
       "passwordWeak": "Esa contraseña es fácil de adivinar. Prueba con otra más larga.",
       "resetLinkInvalid": "Este enlace ya se usó o caducó.",
-      "resetUnavailable": "Ahora mismo no podemos enviar el correo. Inténtalo más tarde."
+      "confirmLinkInvalid": "Este enlace ya se usó o caducó.",
+      "mailUnavailable": "Ahora mismo no podemos enviar el correo. Inténtalo más tarde."
     }
   },
   "guest": {

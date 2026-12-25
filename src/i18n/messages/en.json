@@ -622,9 +622,17 @@
     },
     "checkEmail": {
       "title": "Check your email",
-      "body": "We sent you a link to confirm your account. Open it on this device to continue.",
+      "body": "We sent an email to the address you entered. Open it and follow the link to continue.",
       "spam": "Can't find it? Check your spam folder.",
       "back": "Back to sign in"
+    },
+    "confirmEmail": {
+      "title": "Confirm your account",
+      "body": "One more tap and you're in.",
+      "submit": "Confirm and sign in",
+      "badTitle": "This link no longer works",
+      "badBody": "Each link works only once and expires soon. If you already confirmed, just sign in. If not, sign in with your email and password and we'll send you a new link.",
+      "login": "Go to sign in"
     },
     "invite": {
       "title": "You've been invited to Breeze",
@@ -647,7 +655,7 @@
       "pickZone": "Choose an area.",
       "notConfigured": "Supabase isn't connected yet. This is the prototype.",
       "invalidCredentials": "Wrong email or password.",
-      "emailNotConfirmed": "Confirm your email first (check your inbox).",
+      "emailNotConfirmed": "Confirm your email first: we sent the link to your inbox. Check your spam folder too.",
       "emailTaken": "There's already an account with that email.",
       "rateLimited": "Too many attempts. Please wait a minute.",
       "linkInvalid": "That link is invalid or has expired. Sign in again.",
@@ -661,7 +669,8 @@
       "passwordsDiffer": "The two passwords don't match.",
       "passwordWeak": "That password is easy to guess. Try a longer one.",
       "resetLinkInvalid": "This link was already used or has expired.",
-      "resetUnavailable": "We can't send the email right now. Please try again later."
+      "confirmLinkInvalid": "This link was already used or has expired.",
+      "mailUnavailable": "We can't send the email right now. Please try again later."
     }
   },
   "guest": {

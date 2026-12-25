@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { RESET_COOLDOWN_MS, RESET_MAX_PER_DAY, resetEmail, sendPasswordReset } from "@/lib/auth/password-reset";
+import { MAIL_COOLDOWN_MS, MAIL_MAX_PER_DAY } from "@/lib/auth/account-mail";
+import { resetEmail, sendPasswordReset } from "@/lib/auth/password-reset";
 import { newPasswordSchema } from "@/lib/validation/auth";
 
 const NOW = Date.parse("2026-12-25T20:00:00Z");
 const TOKEN = "a".repeat(56);
 
-function setup({ exists = true, sentAt, count, day = "2026-12-25" }: { exists?: boolean; sentAt?: string; count?: number; day?: string } = {}) {
-  const user = { id: "u1", recovery_sent_at: sentAt, app_metadata: count === undefined ? {} : { password_reset: { day, count } } };
+function setup({ exists = true, last, count, day = "2026-12-25" }: { exists?: boolean; last?: number; count?: number; day?: string } = {}) {
+  const user = { id: "u1", app_metadata: count === undefined && !last ? {} : { password_reset: { day, count, last } } };
   const generateLink = vi.fn(async () => ({ data: { properties: { hashed_token: TOKEN } }, error: null }));
   const updateUserById = vi.fn(async () => ({ data: {}, error: null }));
   const admin = {
@@ -25,7 +26,7 @@ describe("recuperar contraseña", () => {
     expect(await s.run()).toBe("sent");
     expect(s.send.mock.calls[0][0]).toBe("ana@salon.tc");
     expect(s.send.mock.calls[0][1].text).toContain(`https://breeze.test/reset-password?token=${TOKEN}`);
-    expect(s.updateUserById).toHaveBeenCalledWith("u1", { app_metadata: { password_reset: { day: "2026-12-25", count: 1 } } });
+    expect(s.updateUserById).toHaveBeenCalledWith("u1", { app_metadata: { password_reset: { day: "2026-12-25", count: 1, last: NOW } } });
   });
 
   it("si no hay cuenta no manda nada", async () => {
@@ -36,12 +37,12 @@ describe("recuperar contraseña", () => {
   });
 
   it("no repite dentro de la espera ni pasa del máximo diario, y el día siguiente vuelve a contar", async () => {
-    const soon = setup({ sentAt: new Date(NOW - RESET_COOLDOWN_MS + 1000).toISOString() });
+    const soon = setup({ last: NOW - MAIL_COOLDOWN_MS + 1000 });
     expect(await soon.run()).toBe("too_soon");
-    const full = setup({ count: RESET_MAX_PER_DAY });
+    const full = setup({ count: MAIL_MAX_PER_DAY });
     expect(await full.run()).toBe("too_soon");
     expect(full.generateLink).not.toHaveBeenCalled(); // el enlace anterior sigue sirviendo
-    expect(await setup({ count: RESET_MAX_PER_DAY, day: "2026-12-24" }).run()).toBe("sent");
+    expect(await setup({ count: MAIL_MAX_PER_DAY, day: "2026-12-24" }).run()).toBe("sent");
   });
 
   it("el correo sale en los dos idiomas, firmado y con el enlace", () => {
